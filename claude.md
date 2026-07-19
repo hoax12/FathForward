@@ -9,9 +9,7 @@ PathForward is an AI-powered financial benefits routing system for underbanked i
 It is **not a chatbot** and **not a general financial advisor**.
 It is a decision-support and routing engine that takes structured intake data, evaluates eligibility against a program graph, and returns ranked, explainable recommendations plus a step-by-step action plan.
 
-Hackathon target: PayPal AI for Social Good 48-hour build.
-Demo scope: Los Angeles County only.
-Core value prop: 90-second intake → ranked list of real or demo-grounded programs → clear action plan.
+Hackathon target: AI for Social Good 48-hour build. Demo scope: Los Angeles County only. Core value prop: 90-second intake → ranked list of real or demo-grounded programs → clear action plan.
 
 ## Current Project Status
 
@@ -297,9 +295,43 @@ Display:
 * expandable criteria breakdown
 * documents needed
 * application link
-* action plan
 * fairness flags if present
 * data freshness indicator
+
+#### 🔥 REQUIRED: Action Plan (Critical Feature)
+
+The ResultsPage MUST include a dedicated **Action Plan section** below the ranked results.
+
+This is not the same as documents_needed.
+
+The Action Plan should:
+
+* convert program data into **step-by-step instructions**
+* reference the **top 2–3 ranked programs only**
+* be written in **plain, user-friendly language**
+* clearly tell the user **what to do next**
+
+Example:
+
+* Step 1: Apply for Service Worker Emergency Grant (fastest option)
+* Step 2: Prepare your ID and income proof
+* Step 3: Gather a bill showing urgency
+* Step 4: Submit application today for faster processing
+
+#### ❗ Important Distinction
+
+* `documents_needed` = static program requirements
+* `action_plan` = dynamic, user-specific guidance
+
+The Action Plan is the **primary AI output** and a key differentiator of the system.
+Without it, the product behaves like a filter/search tool rather than a decision-support system.
+
+Ensure the Action Plan is:
+
+* visible
+* clearly separated from program cards
+* easy to scan
+* prioritized based on urgency
 
 ## Demo Fixtures
 

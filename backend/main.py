@@ -75,16 +75,58 @@ def load_program_data() -> None:
 # =============================
 
 
+def _fallback_action_plan(
+    intent: ClassifiedIntent,
+    ranked_matches: List[ProgramMatch],
+) -> List[ActionStep]:
+    """Deterministic fallback used when the AI explainer returns nothing."""
+    steps: List[ActionStep] = []
+    if not ranked_matches:
+        return steps
+
+    top = ranked_matches[0]
+    steps.append(ActionStep(
+        description=f"Apply to {top.name} via {top.org_name} — this is your highest-ranked match.",
+        program_id=top.program_id,
+        is_parallel=False,
+    ))
+    if top.documents_needed:
+        steps.append(ActionStep(
+            description=f"Gather required documents before applying: {', '.join(top.documents_needed)}.",
+            program_id=top.program_id,
+            is_parallel=True,
+        ))
+    if len(ranked_matches) > 1:
+        second = ranked_matches[1]
+        steps.append(ActionStep(
+            description=f"Also review {second.name} from {second.org_name} as a strong backup option.",
+            program_id=second.program_id,
+            is_parallel=False,
+        ))
+    if intent.urgency_level == "immediate":
+        steps.append(ActionStep(
+            description="Your situation is urgent — submit your top application today to avoid further delays.",
+            is_parallel=False,
+        ))
+    return steps
+
+
 def build_routing_result(session_id: str, profile: IntakeProfile) -> RoutingResult:
     """Run the pure-Python matching pipeline end-to-end."""
     intent = classify_intent(profile)
     extracted = extract_attributes(profile.free_text)
     profile.extracted_attributes.update(extracted)
-    
+
     raw_matches = traverse_programs(profile, PROGRAMS)
     ranked_matches = rank_matches(raw_matches, intent, top_k=15)
 
-    action_plan = generate_action_plan(intent, ranked_matches[:3])
+    try:
+        action_plan = generate_action_plan(intent, ranked_matches[:3])
+        if not action_plan:
+            action_plan = _fallback_action_plan(intent, ranked_matches)
+    except Exception as exc:
+        print(f"AI action plan failed ({exc!r}), using fallback")
+        action_plan = _fallback_action_plan(intent, ranked_matches)
 
     fairness_flags: List[str] = []
     if profile.location.county and profile.location.county.lower() != "los angeles":

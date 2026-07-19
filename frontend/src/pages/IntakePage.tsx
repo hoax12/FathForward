@@ -45,6 +45,37 @@ const INITIAL: FormState = {
   free_text: '',
 }
 
+const DEMOS: { label: string; subtitle: string; form: FormState }[] = [
+  {
+    label: "Maria's Bakery",
+    subtitle: 'Equipment emergency · LA 90011',
+    form: {
+      zip_code: '90011',
+      city: 'Los Angeles',
+      income_band: '20-35k',
+      employment_status: 'self_employed',
+      business_type: 'food',
+      urgent_needs: ['equipment'],
+      free_text:
+        "My mixer broke last week and I can't fulfill my catering orders. I need equipment funding urgently or I'll miss my orders next Friday.",
+    },
+  },
+  {
+    label: "David's Caregiving",
+    subtitle: 'Cash flow gap · 1099 aide',
+    form: {
+      zip_code: '90034',
+      city: 'Los Angeles',
+      income_band: '35-50k',
+      employment_status: '1099_contractor',
+      business_type: 'healthcare',
+      urgent_needs: ['cash flow'],
+      free_text:
+        "I'm a home healthcare aide on 1099. My reimbursement is 3 weeks late and my bills are due today. I need bridge funding to cover the cash flow gap.",
+    },
+  },
+]
+
 export default function IntakePage() {
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
@@ -56,16 +87,29 @@ export default function IntakePage() {
     setForm(prev => ({ ...prev, [field]: value }))
 
   const toggleNeed = (need: string) =>
-    set('urgent_needs', form.urgent_needs.includes(need)
-      ? form.urgent_needs.filter(n => n !== need)
-      : [...form.urgent_needs, need])
+    set(
+      'urgent_needs',
+      form.urgent_needs.includes(need)
+        ? form.urgent_needs.filter(n => n !== need)
+        : [...form.urgent_needs, need],
+    )
+
+  const loadDemo = (demo: (typeof DEMOS)[number]) => {
+    setForm(demo.form)
+    setStep(2)
+    setError(null)
+  }
 
   const handleSubmit = async () => {
     setLoading(true)
     setError(null)
     try {
       const profile: IntakeProfile = {
-        location: { zip_code: form.zip_code || undefined, city: form.city || undefined, county: 'Los Angeles' },
+        location: {
+          zip_code: form.zip_code || undefined,
+          city: form.city || undefined,
+          county: 'Los Angeles',
+        },
         income_band: form.income_band,
         employment_status: form.employment_status,
         business_type: form.business_type || null,
@@ -85,17 +129,43 @@ export default function IntakePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8">
-        <div className="mb-8">
+        {/* Header */}
+        <div className="mb-6">
           <h1 className="text-2xl font-bold text-gray-900">PathForward</h1>
           <p className="text-gray-500 text-sm mt-1">LA County benefits routing · 90 seconds</p>
         </div>
 
-        <div className="flex items-center mb-8">
+        {/* Demo quick-fill */}
+        <div className="mb-6 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+          <p className="text-xs font-semibold text-indigo-600 uppercase tracking-wide mb-2">Try a demo profile</p>
+          <div className="flex gap-2">
+            {DEMOS.map(d => (
+              <button
+                key={d.label}
+                type="button"
+                onClick={() => loadDemo(d)}
+                className="flex-1 text-left px-3 py-2 rounded-lg bg-white border border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 transition-colors"
+              >
+                <p className="text-xs font-semibold text-indigo-700">{d.label}</p>
+                <p className="text-xs text-gray-400 mt-0.5">{d.subtitle}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Step indicator */}
+        <div className="flex items-center mb-6">
           {STEPS.map((label, i) => (
             <div key={label} className="flex items-center flex-1">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                i <= step ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>{i + 1}</div>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                i < step
+                  ? 'bg-indigo-600 text-white'
+                  : i === step
+                  ? 'bg-indigo-600 text-white ring-4 ring-indigo-100'
+                  : 'bg-gray-200 text-gray-400'
+              }`}>
+                {i < step ? '✓' : i + 1}
+              </div>
               {i < STEPS.length - 1 && (
                 <div className={`flex-1 h-1 mx-2 rounded ${i < step ? 'bg-indigo-600' : 'bg-gray-200'}`} />
               )}
@@ -103,14 +173,17 @@ export default function IntakePage() {
           ))}
         </div>
 
-        <h2 className="text-lg font-semibold text-gray-800 mb-6">{STEPS[step]}</h2>
+        <h2 className="text-lg font-semibold text-gray-800 mb-5">{STEPS[step]}</h2>
 
+        {/* Step 1 */}
         {step === 0 && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-4">
               {(['zip_code', 'city'] as const).map((field, i) => (
                 <div key={field}>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">{i === 0 ? 'ZIP Code' : 'City'}</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {i === 0 ? 'ZIP Code' : 'City'}
+                  </label>
                   <input
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     value={form[field]}
@@ -125,10 +198,18 @@ export default function IntakePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Annual Income</label>
               <div className="grid grid-cols-3 gap-2">
                 {INCOME_OPTIONS.map(opt => (
-                  <button key={opt} type="button" onClick={() => set('income_band', opt)}
-                    className={`py-2 px-3 rounded-lg text-sm border transition-colors ${
-                      form.income_band === opt ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-300 text-gray-700 hover:border-indigo-400'
-                    }`}>${opt}</button>
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => set('income_band', opt)}
+                    className={`py-2 px-3 rounded-lg text-sm border font-medium transition-colors ${
+                      form.income_band === opt
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'border-gray-300 text-gray-700 hover:border-indigo-400'
+                    }`}
+                  >
+                    ${opt}
+                  </button>
                 ))}
               </div>
             </div>
@@ -136,47 +217,78 @@ export default function IntakePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Employment Status</label>
               <div className="grid grid-cols-2 gap-2">
                 {EMPLOYMENT_OPTIONS.map(opt => (
-                  <button key={opt.value} type="button" onClick={() => set('employment_status', opt.value)}
-                    className={`py-2 px-3 rounded-lg text-sm border transition-colors text-left ${
-                      form.employment_status === opt.value ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-300 text-gray-700 hover:border-indigo-400'
-                    }`}>{opt.label}</button>
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => set('employment_status', opt.value)}
+                    className={`py-2 px-3 rounded-lg text-sm border font-medium transition-colors text-left ${
+                      form.employment_status === opt.value
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'border-gray-300 text-gray-700 hover:border-indigo-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
                 ))}
               </div>
             </div>
           </div>
         )}
 
+        {/* Step 2 */}
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Urgent Needs (select all that apply)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Urgent Needs <span className="font-normal text-gray-400">(select all that apply)</span>
+              </label>
               <div className="flex flex-wrap gap-2">
                 {URGENT_NEEDS.map(need => (
-                  <button key={need} type="button" onClick={() => toggleNeed(need)}
-                    className={`py-1.5 px-3 rounded-full text-sm border transition-colors capitalize ${
-                      form.urgent_needs.includes(need) ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-300 text-gray-700 hover:border-indigo-400'
-                    }`}>{need}</button>
+                  <button
+                    key={need}
+                    type="button"
+                    onClick={() => toggleNeed(need)}
+                    className={`py-1.5 px-3 rounded-full text-sm border font-medium transition-colors capitalize ${
+                      form.urgent_needs.includes(need)
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'border-gray-300 text-gray-700 hover:border-indigo-400'
+                    }`}
+                  >
+                    {need}
+                  </button>
                 ))}
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Business Type (if applicable)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Business Type <span className="font-normal text-gray-400">(if applicable)</span>
+              </label>
               <div className="grid grid-cols-3 gap-2">
                 {BUSINESS_OPTIONS.map(opt => (
-                  <button key={opt.value} type="button"
+                  <button
+                    key={opt.value}
+                    type="button"
                     onClick={() => set('business_type', form.business_type === opt.value ? '' : opt.value)}
-                    className={`py-2 px-3 rounded-lg text-sm border transition-colors ${
-                      form.business_type === opt.value ? 'bg-indigo-600 text-white border-indigo-600' : 'border-gray-300 text-gray-700 hover:border-indigo-400'
-                    }`}>{opt.label}</button>
+                    className={`py-2 px-3 rounded-lg text-sm border font-medium transition-colors ${
+                      form.business_type === opt.value
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'border-gray-300 text-gray-700 hover:border-indigo-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
                 ))}
               </div>
             </div>
           </div>
         )}
 
+        {/* Step 3 */}
         {step === 2 && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600">Tell us more in your own words. What&apos;s your most pressing situation right now?</p>
+            <p className="text-sm text-gray-600">
+              Tell us more in your own words. What&apos;s your most pressing situation right now?
+            </p>
             <textarea
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
               rows={6}
@@ -188,21 +300,39 @@ export default function IntakePage() {
         )}
 
         {error && (
-          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+            {error}
+          </div>
         )}
 
+        {/* Navigation */}
         <div className="flex justify-between mt-8">
-          {step > 0
-            ? <button onClick={() => setStep(s => s - 1)}
-                className="px-5 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50">Back</button>
-            : <div />}
-          {step < STEPS.length - 1
-            ? <button onClick={() => setStep(s => s + 1)}
-                className="px-5 py-2.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Continue</button>
-            : <button onClick={handleSubmit} disabled={loading}
-                className="px-5 py-2.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60">
-                {loading ? 'Finding programs…' : 'Find My Programs'}
-              </button>}
+          {step > 0 ? (
+            <button
+              onClick={() => setStep(s => s - 1)}
+              className="px-5 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+            >
+              Back
+            </button>
+          ) : (
+            <div />
+          )}
+          {step < STEPS.length - 1 ? (
+            <button
+              onClick={() => setStep(s => s + 1)}
+              className="px-5 py-2.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+            >
+              Continue
+            </button>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="px-5 py-2.5 text-sm font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {loading ? 'Finding programs…' : 'Find My Programs'}
+            </button>
+          )}
         </div>
       </div>
     </div>

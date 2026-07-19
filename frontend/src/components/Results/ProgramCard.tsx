@@ -28,38 +28,67 @@ const TYPE_LABELS: Record<ProgramType, string> = {
 }
 
 export default function ProgramCard({ match, rank }: Props) {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(rank === 1)
   const pct = Math.round(match.eligibility_score * 100)
   const scoreColor = pct >= 70 ? 'text-green-600' : pct >= 40 ? 'text-yellow-600' : 'text-red-500'
   const barColor = pct >= 70 ? 'bg-green-500' : pct >= 40 ? 'bg-yellow-500' : 'bg-red-400'
+  const isTop = rank === 1
+  const hasDetails =
+    match.eligibility_criteria_met.length > 0 ||
+    match.eligibility_criteria_missing.length > 0 ||
+    match.documents_needed.length > 0
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <div className={`bg-white rounded-xl shadow-sm overflow-hidden border ${
+      isTop ? 'border-indigo-300 ring-1 ring-indigo-200' : 'border-gray-200'
+    }`}>
+      {isTop && (
+        <div className="bg-indigo-600 px-4 py-1.5 flex items-center gap-1.5">
+          <span className="text-yellow-300 text-xs">★</span>
+          <span className="text-xs font-bold text-white tracking-widest uppercase">Top Match</span>
+        </div>
+      )}
+
       <div className="p-5">
         <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-xs font-medium text-gray-400">#{rank}</span>
-              <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${SPEED_COLORS[match.speed_to_fund]}`}>
-                {SPEED_LABELS[match.speed_to_fund]}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              {!isTop && <span className="text-xs font-medium text-gray-400">#{rank}</span>}
+              <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${SPEED_COLORS[match.speed_to_fund]}`}>
+                ⚡ {SPEED_LABELS[match.speed_to_fund]}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-medium">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold">
                 {TYPE_LABELS[match.program_type]}
               </span>
             </div>
-            <h3 className="text-base font-semibold text-gray-900 leading-tight">{match.name}</h3>
+            <h3 className="text-base font-semibold text-gray-900 leading-snug">{match.name}</h3>
             <p className="text-sm text-gray-500 mt-0.5">{match.org_name}</p>
           </div>
-          <div className="text-right shrink-0">
+
+          <div className="shrink-0 flex flex-col items-end gap-2">
             {match.max_amount != null && (
-              <div className="text-lg font-bold text-gray-900">
+              <div className="text-xl font-bold text-gray-900">
                 ${match.max_amount.toLocaleString()}
               </div>
             )}
-            <div className="text-sm">
-              <span className={`font-semibold ${scoreColor}`}>{pct}%</span>
-              <span className="text-gray-400 ml-1">match</span>
+            <div className="text-sm flex items-baseline gap-1">
+              <span className={`font-bold text-base ${scoreColor}`}>{pct}%</span>
+              <span className="text-gray-400 text-xs">match</span>
             </div>
+            {match.application_url && (
+              <a
+                href={match.application_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                  isTop
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
+                }`}
+              >
+                Apply →
+              </a>
+            )}
           </div>
         </div>
 
@@ -67,13 +96,17 @@ export default function ProgramCard({ match, rank }: Props) {
           <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
         </div>
 
-        <button onClick={() => setExpanded(e => !e)}
-          className="mt-3 text-xs text-indigo-600 hover:underline font-medium">
-          {expanded ? 'Hide details ↑' : 'Show criteria & documents ↓'}
-        </button>
+        {hasDetails && (
+          <button
+            onClick={() => setExpanded(e => !e)}
+            className="mt-3 text-xs font-medium text-indigo-600 hover:underline"
+          >
+            {expanded ? '↑ Hide details' : '↓ Eligibility & documents'}
+          </button>
+        )}
       </div>
 
-      {expanded && (
+      {expanded && hasDetails && (
         <div className="border-t border-gray-100 px-5 py-4 bg-gray-50 space-y-4">
           {match.eligibility_criteria_met.length > 0 && (
             <div>
@@ -81,7 +114,7 @@ export default function ProgramCard({ match, rank }: Props) {
               <ul className="space-y-1">
                 {match.eligibility_criteria_met.map(c => (
                   <li key={c} className="text-sm text-green-700 flex items-start gap-1.5">
-                    <span className="shrink-0 mt-0.5">✓</span> {c}
+                    <span className="shrink-0 text-green-500 mt-0.5">✓</span> {c}
                   </li>
                 ))}
               </ul>
@@ -111,11 +144,15 @@ export default function ProgramCard({ match, rank }: Props) {
               </ul>
             </div>
           )}
-          <div className="flex items-center justify-between text-xs text-gray-400 pt-1">
-            <span>Verified {match.data_verified_date}</span>
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs text-gray-400">Verified {match.data_verified_date}</span>
             {match.application_url && (
-              <a href={match.application_url} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg transition-colors">
+              <a
+                href={match.application_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg transition-colors"
+              >
                 Apply Now →
               </a>
             )}
