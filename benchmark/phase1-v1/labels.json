@@ -1,0 +1,362 @@
+[
+  {
+    "id": "LA-001",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-002",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-003",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-004",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-005",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-006",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-007",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-008",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-009",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-010",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-011",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-012",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-013",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-014",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-015",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-016",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-017",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-018",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-019",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-020",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-021",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-022",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-023",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-024",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-025",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-026",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-027",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-028",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-029",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-030",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-031",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-032",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-033",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-034",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-035",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-036",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-037",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-038",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-039",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-040",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-041",
+    "expected": "true",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-042",
+    "expected": "false",
+    "basis": "Published inclusive CARE income table and confirmed absence of categorical participation.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-043",
+    "expected": "true",
+    "basis": "SCE categorical route.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-044",
+    "expected": "true",
+    "basis": "SoCalGas categorical route.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-045",
+    "expected": "unknown",
+    "basis": "SCE categorical route remains unresolved.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-046",
+    "expected": "unknown",
+    "basis": "Neither route can establish qualification without income.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-047",
+    "expected": "false",
+    "basis": "SCE requires SCE electric service.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-048",
+    "expected": "false",
+    "basis": "SoCalGas requires SoCalGas service.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-049",
+    "expected": "unknown",
+    "basis": "Gas provider is independent of electricity.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-050",
+    "expected": "true",
+    "basis": "SCE spouse exception.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-051",
+    "expected": "false",
+    "basis": "SoCalGas dependent restriction.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-052",
+    "expected": "false",
+    "basis": "SCE prohibits ordinary shared metering.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-053",
+    "expected": "referral",
+    "basis": "Separate SCE submetered workflow.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-054",
+    "expected": "referral",
+    "basis": "SCE terms describe a property-paid exception.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-055",
+    "expected": "referral",
+    "basis": "SoCalGas recalculates income from unemployment date.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-056",
+    "expected": "true",
+    "basis": "Alternate published categorical route.",
+    "human_verification": false
+  },
+  {
+    "id": "LA-057",
+    "expected": "referral",
+    "basis": "FERA requires policy reconciliation before screening.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-058",
+    "expected": "referral",
+    "basis": "LADWP account and service documentation pending.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-059",
+    "expected": "referral",
+    "basis": "California CSD local provider confirms prioritization.",
+    "human_verification": true
+  },
+  {
+    "id": "LA-060",
+    "expected": "referral",
+    "basis": "Published SCE income window expires May 31, 2027.",
+    "human_verification": true
+  }
+]

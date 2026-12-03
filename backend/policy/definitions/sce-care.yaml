@@ -1,0 +1,27 @@
+program: sce-care
+version: 2026-06-draft.1
+title: SCE CARE (electricity)
+mode: draft
+sources:
+  - https://www.sce.com/save-money/income-qualified-programs/care-fera
+  - https://www.sce.com/terms-conditions/income-qualified-programs-rate-discount-application
+  - https://www.sce.com/sites/default/files/custom-files/PDF_Files/14-783-DMS_Rev0426-2_final.pdf
+effective_from: 2026-06-01
+effective_through: 2027-05-31
+provider: {op: eq, fact: electricity_provider, value: sce, label: SCE electric service}
+referral_when:
+  op: any
+  rules:
+    - {op: in, fact: electric_account, value: [property_paid, other], label: Alternative account arrangement}
+    - {op: eq, fact: electric_meter, value: master, label: Master-meter arrangement}
+eligibility:
+  op: all
+  rules:
+    - {op: eq, fact: electric_account, value: active_direct_in_name, label: Active direct account in applicant name}
+    - {op: eq, fact: electric_meter, value: individual, label: Individual meter}
+    - {op: eq, fact: primary_residence, value: true, label: Primary residence confirmed}
+    - {op: in, fact: dependent_claim, value: [none, spouse], label: Tax dependent condition}
+    - op: any
+      rules:
+        - {op: eq, fact: care_benefit, value: true, label: Household participation in a qualifying assistance program}
+        - {op: income_at_most, limits: [43280, 43280, 54640, 66000, 77360, 88720, 100080, 111440], additional: 11360, label: Published gross annual household income limit}

@@ -29,7 +29,7 @@ Open the Vite URL and load one of the fictional profiles or enter fictional deta
 Install `backend/requirements-test.txt` into the virtual environment. With that environment active, run the backend suite from `backend`:
 
 ```powershell
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_phase_zero.py -v
 ```
 
 From `frontend`:
@@ -46,3 +46,7 @@ Playwright starts its own servers on ports 15173 and 18080. Set `PLAYWRIGHT_CHAN
 ## Provider experiments
 
 Phase 0 screening does not call a model. Legacy Gemini experiment modules are separate from the application entry point. Their optional dependencies are in `backend/requirements-gemini.txt` and model selection uses `GEMINI_MODEL`. Future work will evaluate OpenAI Structured Outputs as the primary conversational extractor and Gemini as a comparison provider.
+
+## Phase 1 foundation
+
+The optional [local PostgreSQL setup](docs/PHASE1.md) adds a keyless structured API, policy version pinning, and a restricted deterministic evaluator. [Provider evidence](docs/POLICY_RESEARCH.md) documents the policy drafts and referral-only programs. The browser wizard continues to use the Phase 0 synthetic flow.

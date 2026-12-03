@@ -1,0 +1,30 @@
+program: socalgas-care
+version: 2026-06-draft.1
+title: SoCalGas CARE (natural gas)
+mode: draft
+sources:
+  - https://www.socalgas.com/billing-payment/assistance-programs/california-alternate-rates-for-energy
+effective_from: 2026-06-01
+effective_through: 2027-05-31
+provider: {op: eq, fact: gas_provider, value: socalgas, label: SoCalGas gas service}
+referral_when:
+  op: any
+  rules:
+    - {op: in, fact: gas_account, value: [submetered, other], label: Alternative account arrangement}
+    - op: all
+      rules:
+        - {op: eq, fact: recent_unemployment, value: true, label: Provider income calculation needed}
+        - {op: eq, fact: care_benefit, value: false, label: No categorical qualification confirmed}
+eligibility:
+  op: all
+  rules:
+    - {op: eq, fact: gas_account, value: active_direct_in_name, label: Direct gas bill in applicant name}
+    - {op: eq, fact: primary_residence, value: true, label: Primary residence confirmed}
+    - {op: in, fact: dependent_claim, value: [none, spouse], label: Tax dependent condition}
+    - op: any
+      rules:
+        - {op: eq, fact: care_benefit, value: true, label: Household participation in a qualifying assistance program}
+        - op: when
+          rules:
+            - {op: eq, fact: recent_unemployment, value: false, label: Standard income calculation applies}
+            - {op: income_at_most, limits: [43280, 43280, 54640, 66000, 77360, 88720, 100080, 111440], additional: 11360, label: Published gross annual household income limit}

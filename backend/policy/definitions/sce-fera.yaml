@@ -1,0 +1,9 @@
+program: sce-fera
+version: referral.1
+title: SCE FERA
+mode: referral_only
+sources:
+  - https://www.sce.com/save-money/income-qualified-programs/care-fera
+  - https://www.sce.com/sites/default/files/custom-files/PDF_Files/14-828-L-CARE-FERA_Flyer_Large_Print_0426-8.5x11.pdf
+effective_from: 2026-06-01
+effective_through: 2027-05-31

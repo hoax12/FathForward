@@ -7,3 +7,11 @@
 - Treat missing facts as unknown and gate matches on every mandatory criterion being true. Explicit county selection controls LA County demo scope. Normalize legacy rent and cash-flow tokens. Keep legal and business licensing separate.
 - Store only the computed result with a server-issued owner token. Require the token for reads and deletes, send it in the authorization header, and keep it in per-tab session storage. Protect API responses from caching. Expire results after 15 minutes with periodic cleanup and cap storage at 256 results. This design is for a local, single-worker demo.
 - Keep model code out of deterministic intake. Future extraction will use configurable OpenAI Structured Outputs as the primary provider and configurable Gemini for comparison. Confirm consequential facts before they enter screening. Phase 0 adds no OpenAI integration.
+
+## Phase 1 foundation
+
+- Keep real-provider drafts and the Phase 0 synthetic catalog on separate entry points. The optional PostgreSQL API accepts typed synthetic facts. It stores electricity and gas provider and account facts independently.
+- Pin every session to immutable-by-application policy definitions identified by program, version, and a canonical content digest. Same-version content changes fail closed. The deployment allowlist is empty by default. An authorized human must approve an exact digest before applying a draft outside an offline preview.
+- Use an allowlisted YAML interpreter with explicit operators and a bounded parser. Missing facts produce unknown. Referrals handle unapproved or stale versions, unsupported programs, and incomplete exceptions. Return the exact policy version and official source URLs alongside deterministic reasons.
+- Use PostgreSQL session-row locking, optimistic revisions and per-session mutation keys for atomic updates and retry handling. Session creation allocates a fresh ID. Hash owner tokens in storage, expire sessions after 15 minutes, and cascade deletion to all household records. Run physical expiry cleanup while the API is running.
+- Freeze benchmark cases and labels in separate files with a SHA-256 manifest before evaluator implementation. Keep the held-out split out of regular CI regression runs.

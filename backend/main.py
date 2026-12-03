@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,6 +68,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="PathForward Demo API", version="0.2.0", lifespan=lifespan)
+
+if database_url := os.environ.get("DATABASE_URL"):
+    from storage.api import build_router
+
+    approved_digests = frozenset(os.environ.get("PATHFORWARD_APPROVED_POLICY_DIGESTS", "").split())
+    app.include_router(build_router(database_url, approved_digests))
 
 
 @app.middleware("http")

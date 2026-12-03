@@ -137,3 +137,23 @@ Commands and results on Windows with the same Python and Node major versions as 
 - `git diff --check` passed. The Playwright installation reported the same 11 npm advisories as the audit. No advisory remediation or exploitability analysis was part of this change.
 
 The [CI workflow](../.github/workflows/ci.yml) runs the backend tests, production build and browser smoke tests on push and pull request. The GitHub-hosted workflow has not run for this local change. The repair used no paid provider calls and deployed no services. Future provider selection is recorded in [engineering decisions](DECISIONS.md).
+
+## Phase 0 provisional review
+
+The reviewed repairs are in local commit `972385a`. The npm audit reported 11 affected dependency entries before `npm audit fix` and 2 afterward. Both remaining entries trace to React Router 6. The suggested remediation crosses a major version. Existing navigation uses fixed internal targets and the app has no server-rendered hydration, but route matching remains reachable in the browser. Treat the remaining advisories as a release-review item. The added-text credential scan found no matches, and generated files were either removed or ignored. Re-ran all 9 Phase 0 backend tests, the frontend build and both browser tests.
+
+## Phase 1 reproducible verification
+
+See [policy evidence](POLICY_RESEARCH.md), [benchmark protocol](../benchmark/phase1-v1/README.md) and [local database setup](PHASE1.md).
+
+| Check | Observed result |
+| --- | --- |
+| `docker compose --env-file .env.phase1.local up -d --wait db` | Started loopback PostgreSQL 17 after starting the local Docker engine. |
+| `python -B -m alembic upgrade head` and `python -B -m alembic check` | Applied revision `0001_phase1`. Alembic reported no new upgrade operations. |
+| `python -B -m unittest discover -s tests -v` with a dedicated `TEST_DATABASE_URL` | 20 passed, including 9 Phase 0 regressions, 7 policy tests and 4 PostgreSQL integration tests. The rollback injection produced the expected sanitized server error. |
+| `python -B -m policy.benchmark --split development` | 40/40 agreement with frozen synthetic dispositions. |
+| `python -B -m policy.benchmark --split held-out` | 20/20 agreement with frozen synthetic dispositions. The 60 cases include seven tagged for human verification. |
+| `python -m pip check`, `npm.cmd run build`, `npm.cmd run test:smoke` | No broken Python requirements, production build passed, and two Edge tests passed. |
+| Mounted FastAPI smoke probe with `DATABASE_URL` | The app served the Phase 0 health endpoint and completed Phase 1 creation, access checks, fact update, referral screening, and deletion without provider credentials. |
+
+These results measure agreement with source-derived synthetic labels. They provide no evidence of real-world eligibility accuracy, population coverage, enrollment outcomes or user performance. The held-out split is reserved but visible in the repository. A human has yet to review the drafts for activation. The API has no provider calls, ZIP-to-provider inference, or public policy approval mechanism. The FastAPI backend continues to serve the Phase 0 browser wizard, and the Phase 1 API is available separately for local synthetic use. Hosted CI remains unverified.

@@ -1,0 +1,7 @@
+program: ladwp-ez-save
+version: referral.1
+title: LADWP EZ-SAVE
+mode: referral_only
+sources:
+  - https://www.ladwp.com/residential-services/assistance-programs/ez-save-program
+effective_from: 2026-07-01
