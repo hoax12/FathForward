@@ -30,17 +30,7 @@ def classify_intent(profile: IntakeProfile) -> ClassifiedIntent:
     client = get_client()
     prompt = _load_prompt()
 
-    payload = {
-        "location": profile.location.model_dump() if hasattr(profile.location, "model_dump") else profile.location.dict(),
-        "income_band": profile.income_band,
-        "employment_status": profile.employment_status,
-        "business_type": profile.business_type,
-        "urgent_needs": profile.urgent_needs,
-        "free_text": profile.free_text,
-        "monthly_revenue": profile.monthly_revenue,
-        "has_paypal_account": profile.has_paypal_account,
-        "extracted_attributes": profile.extracted_attributes,
-    }
+    payload = profile.model_dump()
 
     response = client.models.generate_content(
         model=get_model_name(),

@@ -12,28 +12,25 @@ export type ProgramType = 'grant' | 'microloan' | 'fee_free_product' | 'referral
 export type UrgencyLevel = 'immediate' | 'this_week' | 'this_month'
 
 export interface IntakeProfile {
-  session_id?: string
   location: Location
-  income_band: IncomeBand
-  employment_status: EmploymentStatus
+  income_band: IncomeBand | null
+  employment_status: EmploymentStatus | null
   business_type?: BusinessType | null
-  urgent_needs: string[]
-  free_text: string
+  urgent_needs?: string[]
   monthly_revenue?: number | null
-  has_paypal_account: boolean
-  extracted_attributes: Record<string, unknown>
 }
 
 export interface IntakeResponse {
   session_id: string
-  status: 'processing'
+  owner_token: string
+  status: 'complete'
 }
 
 export interface ClassifiedIntent {
   primary_intent: string
-  urgency_level: UrgencyLevel
+  urgency_level: UrgencyLevel | null
   extracted_facts: Record<string, unknown>
-  confidence: number
+  confidence: number | null
 }
 
 export interface ActionStep {
@@ -46,7 +43,7 @@ export interface ActionStep {
 export interface ProgramMatch {
   program_id: string
   name: string
-  org_name: string
+  data_kind: 'synthetic'
   eligibility_score: number
   eligibility_criteria_met: string[]
   eligibility_criteria_missing: string[]
@@ -54,11 +51,10 @@ export interface ProgramMatch {
   max_amount?: number | null
   program_type: ProgramType
   documents_needed: string[]
-  application_url?: string | null
-  data_verified_date: string
 }
 
 export interface RoutingResult {
+  data_kind: 'synthetic'
   session_id: string
   classified_intent: ClassifiedIntent
   ranked_matches: ProgramMatch[]

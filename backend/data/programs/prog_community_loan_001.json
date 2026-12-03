@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_community_loan_001",
     "name": "Community Bridge Loan",
-    "org_id": "org_cdfi_la",
-    "org_name": "Community Development Finance LA",
     "program_type": "microloan",
     "description": "Short-term bridge loan for microbusinesses needing liquidity while waiting on payments or reimbursements.",
     "max_amount": 15000,
@@ -42,8 +41,5 @@
         "doc_bank_statements",
         "doc_invoices",
         "doc_revenue_proof"
-    ],
-    "application_url": "https://example.org/cdfi-la/community-bridge-loan",
-    "source_url": "https://example.org/cdfi-la/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491937"
+    ]
 }

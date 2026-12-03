@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_211la_utilities_001",
     "name": "Emergency Utilities Assistance",
-    "org_id": "org_211la",
-    "org_name": "211 LA",
     "program_type": "grant",
     "description": "Short-term assistance for households facing utility shutoff risk or overdue utility bills.",
     "max_amount": 1200,
@@ -40,8 +39,5 @@
         "doc_utility_bill",
         "doc_id",
         "doc_income_proof"
-    ],
-    "application_url": "https://example.org/211la/emergency-utilities-assistance",
-    "source_url": "https://example.org/211la/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491004"
+    ]
 }

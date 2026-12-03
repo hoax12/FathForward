@@ -2,17 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Iterable, List, Tuple
+from typing import Any, Iterable, List
 
 from schemas import IntakeProfile, Program, ProgramMatch
 
-
-SPEED_ORDER = {
-    "same_day": 0,
-    "1-3_days": 1,
-    "1-2_weeks": 2,
-    "varies": 3,
-}
 
 MUST_WEIGHT = 2.0
 PREFERRED_WEIGHT = 1.0
@@ -22,28 +15,12 @@ def traverse_programs(
     profile: IntakeProfile,
     programs: Iterable[Program],
 ) -> List[ProgramMatch]:
-    """
-    Evaluate a profile against a set of programs and return ranked matches.
-
-    This is pure Python:
-    - no LLM calls
-    - no API calls
-    - no graph database dependency
-
-    The function evaluates each criterion, computes an eligibility score,
-    and returns ProgramMatch objects sorted by:
-    1) whether all must criteria are met
-    2) eligibility score
-    3) speed_to_fund
-    4) max_amount
-    """
-    matches: List[ProgramMatch] = []
-
-    for program in programs:
-        match = score_program(profile, program)
-        matches.append(match)
-
-    return matches
+    """Return only examples whose mandatory criteria are all satisfied."""
+    return [
+        score_program(profile, program)
+        for program in programs
+        if _all_must_criteria_met(profile, program)
+    ]
 
 
 def score_program(profile: IntakeProfile, program: Program) -> ProgramMatch:
@@ -71,7 +48,7 @@ def score_program(profile: IntakeProfile, program: Program) -> ProgramMatch:
 
         passed = evaluate_criterion(profile, criterion.field, criterion.operator, criterion.value)
 
-        if passed:
+        if passed is True:
             met.append(criterion.id)
             matched_weight += weight
         else:
@@ -82,7 +59,7 @@ def score_program(profile: IntakeProfile, program: Program) -> ProgramMatch:
     return ProgramMatch(
         program_id=program.program_id,
         name=program.name,
-        org_name=program.org_name,
+        data_kind=program.data_kind,
         eligibility_score=eligibility_score,
         eligibility_criteria_met=met,
         eligibility_criteria_missing=missing,
@@ -90,8 +67,6 @@ def score_program(profile: IntakeProfile, program: Program) -> ProgramMatch:
         max_amount=program.max_amount,
         program_type=program.program_type,
         documents_needed=program.documents_needed,
-        application_url=program.application_url,
-        data_verified_date=program.data_verified_date,
     )
 
 
@@ -100,20 +75,21 @@ def evaluate_criterion(
     field: str,
     operator: str,
     value: Any,
-) -> bool:
+) -> bool | None:
     """
     Evaluate a single criterion against the intake profile.
 
     Supports nested fields like:
     - location.county
     - location.city
-    - extracted_attributes.asset_type
     - urgent_needs
     """
     actual = _get_field_value(profile, field)
+    if actual is None:
+        return None
 
     if operator == "exists":
-        return _exists(actual)
+        return _exists(actual) == value
 
     if operator == "equals":
         return _equals(actual, value)
@@ -137,7 +113,7 @@ def _all_must_criteria_met(profile: IntakeProfile, program: Program) -> bool:
     """Return True only if every 'must' criterion is satisfied."""
     for criterion in program.eligibility_criteria:
         if criterion.type == "must":
-            if not evaluate_criterion(profile, criterion.field, criterion.operator, criterion.value):
+            if evaluate_criterion(profile, criterion.field, criterion.operator, criterion.value) is not True:
                 return False
     return True
 
@@ -149,7 +125,6 @@ def _get_field_value(profile: IntakeProfile, field_path: str) -> Any:
     Examples:
     - location.county
     - location.zip_code
-    - extracted_attributes.asset_type
     - urgent_needs
     """
     current: Any = profile

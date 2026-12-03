@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_childcare_support_001",
     "name": "Childcare Stabilization Grant",
-    "org_id": "org_la_childcare",
-    "org_name": "Los Angeles Childcare Network",
     "program_type": "grant",
     "description": "Support for family childcare providers and small childcare operators to stabilize operations and cover urgent costs.",
     "max_amount": 7500,
@@ -37,8 +36,5 @@
         "doc_license",
         "doc_business_profile",
         "doc_expense_quote"
-    ],
-    "application_url": "https://example.org/childcare/stabilization-grant",
-    "source_url": "https://example.org/childcare/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491388"
+    ]
 }

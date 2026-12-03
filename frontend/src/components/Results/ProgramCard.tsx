@@ -62,33 +62,20 @@ export default function ProgramCard({ match, rank }: Props) {
               </span>
             </div>
             <h3 className="text-base font-semibold text-gray-900 leading-snug">{match.name}</h3>
-            <p className="text-sm text-gray-500 mt-0.5">{match.org_name}</p>
+            <p className="text-sm text-gray-500 mt-0.5">Synthetic example</p>
           </div>
 
           <div className="shrink-0 flex flex-col items-end gap-2">
             {match.max_amount != null && (
               <div className="text-xl font-bold text-gray-900">
-                ${match.max_amount.toLocaleString()}
+                Example: ${match.max_amount.toLocaleString()}
               </div>
             )}
             <div className="text-sm flex items-baseline gap-1">
               <span className={`font-bold text-base ${scoreColor}`}>{pct}%</span>
               <span className="text-gray-400 text-xs">match</span>
             </div>
-            {match.application_url && (
-              <a
-                href={match.application_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
-                  isTop
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
-                }`}
-              >
-                Apply →
-              </a>
-            )}
+
           </div>
         </div>
 
@@ -122,7 +109,7 @@ export default function ProgramCard({ match, rank }: Props) {
           )}
           {match.eligibility_criteria_missing.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Criteria missing</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Preferred criteria unconfirmed or unmet</p>
               <ul className="space-y-1">
                 {match.eligibility_criteria_missing.map(c => (
                   <li key={c} className="text-sm text-red-600 flex items-start gap-1.5">
@@ -134,7 +121,7 @@ export default function ProgramCard({ match, rank }: Props) {
           )}
           {match.documents_needed.length > 0 && (
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Documents needed</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Example documents</p>
               <ul className="space-y-1">
                 {match.documents_needed.map(d => (
                   <li key={d} className="text-sm text-gray-700 flex items-start gap-1.5">
@@ -144,19 +131,7 @@ export default function ProgramCard({ match, rank }: Props) {
               </ul>
             </div>
           )}
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-xs text-gray-400">Verified {match.data_verified_date}</span>
-            {match.application_url && (
-              <a
-                href={match.application_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-1.5 rounded-lg transition-colors"
-              >
-                Apply Now →
-              </a>
-            )}
-          </div>
+
         </div>
       )}
     </div>

@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_service_worker_001",
     "name": "Service Worker Emergency Grant",
-    "org_id": "org_la_workforce",
-    "org_name": "LA Workforce Support Network",
     "program_type": "grant",
     "description": "Emergency support for service workers dealing with sudden income interruption or urgent bills.",
     "max_amount": 1800,
@@ -40,8 +39,5 @@
         "doc_id",
         "doc_income_proof",
         "doc_bill_due"
-    ],
-    "application_url": "https://example.org/la-workforce/service-worker-emergency-grant",
-    "source_url": "https://example.org/la-workforce/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491720"
+    ]
 }

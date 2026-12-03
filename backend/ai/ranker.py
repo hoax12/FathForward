@@ -4,9 +4,9 @@ from typing import List
 from schemas import ProgramMatch, ClassifiedIntent
 
 INTENT_KEYWORDS = {
-    "equipment_emergency": ["equipment", "mixer", "repair", "replacement"],
-    "cashflow_gap": ["cashflow", "working capital", "reimbursement", "bill"],
-    "housing_need": ["housing", "rent", "eviction", "shelter"],
+    "equipment": ["equipment", "mixer", "repair", "replacement"],
+    "cashflow": ["cashflow", "cash flow", "working capital", "reimbursement", "bill"],
+    "housing": ["housing", "rent", "eviction", "shelter"],
 }
 
 def get_speed_score(speed: str) -> float:
@@ -47,7 +47,7 @@ def rank_matches(
 
         # 2. Intent Alignment Boost (The Tie-Breaker Fix)
         intent_boost = 0.0
-        program_text_pool = f"{match.name} {match.org_name} {' '.join(match.documents_needed)}".lower()
+        program_text_pool = f"{match.name} {' '.join(match.documents_needed)}".lower()
         
         if any(keyword in program_text_pool for keyword in keywords):
             intent_boost += 0.15

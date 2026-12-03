@@ -25,18 +25,24 @@ export async function submitIntake(profile: IntakeProfile): Promise<IntakeRespon
   })
 }
 
-/** Returns null when the backend responds 202 (still processing). */
-export async function fetchResults(sessionId: string): Promise<RoutingResult | null> {
-  const res = await fetch(`${BASE}/api/results/${sessionId}`, {
-    headers: { 'Content-Type': 'application/json' },
+export function fetchResults(sessionId: string): Promise<RoutingResult> {
+  return request<RoutingResult>(resultPath(sessionId), { headers: ownerHeaders(sessionId) })
+}
+
+export async function deleteResults(sessionId: string): Promise<void> {
+  const res = await fetch(`${BASE}${resultPath(sessionId)}`, {
+    method: 'DELETE',
+    headers: ownerHeaders(sessionId),
   })
+  if (!res.ok && res.status !== 404) throw new Error('Could not delete this result.')
+  sessionStorage.removeItem(`pathforward:${sessionId}`)
+}
 
-  if (res.status === 202) return null
+function resultPath(sessionId: string): string {
+  return `/api/results/${encodeURIComponent(sessionId)}`
+}
 
-  if (!res.ok) {
-    const detail = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new Error((detail as { detail?: string }).detail ?? 'Failed to load results')
-  }
-
-  return res.json() as Promise<RoutingResult>
+function ownerHeaders(sessionId: string): HeadersInit {
+  const token = sessionStorage.getItem(`pathforward:${sessionId}`)
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }

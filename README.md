@@ -1,160 +1,48 @@
-# 🚀 PathForward  
-### AI-Powered Financial Benefits Routing System (LA County)
+# PathForward
 
----
+PathForward is a local screening demo for Los Angeles County. It uses 15 synthetic program examples and fictional intake profiles. Example criteria, documents, amounts, and timelines illustrate the screening workflow. For real assistance, contact your utility provider or a local referral service.
 
-## 🧠 Overview
+The React wizard collects structured facts. FastAPI screens the synthetic examples against mandatory criteria and ranks the remaining examples. A missing mandatory fact prevents a match. The county is selected by the user, and screening runs locally with no model provider.
 
-PathForward is an AI-powered **decision-support and routing system** designed to help underbanked individuals and micro-business operators quickly find and act on relevant financial assistance programs.
+## Local setup
 
-Users complete a **90-second intake**, and PathForward returns:
+Use Python 3.12 and Node 22. From the repository root:
 
-- 📊 Ranked eligible programs  
-- ✅ Explainable eligibility insights  
-- 📄 Required documents  
-- 🧭 Step-by-step action plan  
-
----
-
-## ❗ Problem
-
-Financial assistance programs are:
-
-- Fragmented across multiple platforms  
-- Difficult to understand  
-- Not personalized to user needs  
-- Time-consuming to navigate  
-
----
-
-## 💡 Solution
-
-PathForward simplifies access to financial assistance by:
-
-> **Understanding user needs → Matching relevant programs → Guiding next steps**
-
----
-
-## ⚙️ How It Works
-
-### 1️⃣ Structured Intake  
-Users provide basic information and describe their situation.
-
-### 2️⃣ AI Understanding  
-- Interprets user intent  
-- Extracts relevant context from free text  
-
-### 3️⃣ Eligibility Matching  
-Programs are evaluated against structured eligibility rules to determine relevance.
-
-### 4️⃣ Intelligent Ranking  
-Programs are prioritized based on multiple factors such as:
-- eligibility fit  
-- urgency  
-- accessibility  
-- expected effort  
-
-### 5️⃣ Actionable Guidance  
-Users receive a clear step-by-step plan on what to do next.
-
----
-
-## 🖥️ Key Features
-
-- 🔍 Personalized program matching  
-- 📊 Ranked recommendations  
-- 📄 Document guidance  
-- 🧠 AI-powered understanding  
-- 🧭 Actionable next steps  
-- 📈 Transparent reasoning  
-
----
-
-## 🧱 Tech Stack
-
-### Backend
-- FastAPI  
-- Python  
-
-### AI Layer
-- Gemini (structured outputs)  
-
-### Frontend
-- React  
-- TypeScript  
-- Tailwind CSS  
-
----
-
-## 🏗️ System Design (High-Level)
-User Input → AI Understanding → Matching Engine → Ranking → Action Plan
-
-
----
-
-## 🎯 Target Audience
-
-- Underbanked individuals  
-- Micro-business operators  
-- Freelancers / 1099 contractors  
-- Gig workers  
-
----
-
-## 🌍 Demo Scope
-
-- Los Angeles County  
-- Uses realistic demo data  
-- Designed for real-world integration  
-
----
-
-## 🔐 Data Privacy
-
-- Sensitive structured data stays within backend  
-- AI is used only for minimal context processing  
-- No automated decision-making by AI  
-
----
-
-## 🚀 Getting Started
-
-### Backend
-
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate   # or venv\\Scripts\\activate (Windows)
-pip install -r requirements.txt
-python -m uvicorn main:app --reload --port 8000
+```powershell
+python -m venv .venv
+& ./.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+Set-Location backend
+& ../.venv/Scripts/python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-### Frontend
-```bash
-cd frontend
-npm install
-npm run dev
+From `frontend` in another shell:
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
-🧪 Example Use Case
 
-A user with urgent financial needs receives:
+Open the Vite URL and load one of the fictional profiles or enter fictional details. The Vite proxy forwards requests to FastAPI. Use one backend worker for the in-memory demo. A result belongs to the browser session that submitted it and expires after 15 minutes. The results page also offers immediate deletion.
 
-Relevant program recommendations
-Eligibility insights
-Required documentation
-Clear next steps
+## Tests
 
-💼 Business Model
+Install `backend/requirements-test.txt` into the virtual environment. With that environment active, run the backend suite from `backend`:
 
-PathForward follows a B2B2C model:
+```powershell
+python -m unittest discover -s tests -v
+```
 
-Institutions (government, NGOs, financial orgs) → platform customers
-Individuals → end users
-🔮 Future Work
-Real-time data integration
-Expanded geographic coverage
-Improved personalization
-Multilingual support
-🏁 Summary
+From `frontend`:
 
-PathForward transforms complex financial systems into clear, actionable decisions.
+```powershell
+npm.cmd ci
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:smoke
+```
+
+Playwright starts its own servers on ports 15173 and 18080. Set `PLAYWRIGHT_CHANNEL=msedge` in the shell to use an installed Edge browser. CI runs the backend tests, frontend build and Chromium smoke tests. See [baseline](docs/BASELINE.md) for the audit findings and repair verification, and [decisions](docs/DECISIONS.md) for Phase 0 implementation choices.
+
+## Provider experiments
+
+Phase 0 screening does not call a model. Legacy Gemini experiment modules are separate from the application entry point. Their optional dependencies are in `backend/requirements-gemini.txt` and model selection uses `GEMINI_MODEL`. Future work will evaluate OpenAI Structured Outputs as the primary conversational extractor and Gemini as a comparison provider.

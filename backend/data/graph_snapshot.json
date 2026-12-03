@@ -1,7 +1,9 @@
 {
     "directed": true,
     "multigraph": false,
-    "graph": {},
+    "graph": {
+        "data_kind": "synthetic"
+    },
     "nodes": [
         {
             "type": "Program",
@@ -9,11 +11,6 @@
             "speed": "1-2_weeks",
             "amount": 2000,
             "id": "prog_gobiz_fee_001"
-        },
-        {
-            "type": "Org",
-            "name": "California Governor's Office of Business and Economic Development",
-            "id": "org_gobiz_ca"
         },
         {
             "type": "Criterion",
@@ -55,11 +52,6 @@
             "id": "prog_ewdd_equip_001"
         },
         {
-            "type": "Org",
-            "name": "Los Angeles Economic and Workforce Development Department",
-            "id": "org_ewdd_la"
-        },
-        {
             "type": "Criterion",
             "description": "Business must be in Los Angeles County",
             "field": "location.county",
@@ -97,11 +89,6 @@
             "speed": "same_day",
             "amount": 1200,
             "id": "prog_211la_utilities_001"
-        },
-        {
-            "type": "Org",
-            "name": "211 LA",
-            "id": "org_211la"
         },
         {
             "type": "Criterion",
@@ -150,11 +137,6 @@
             "id": "prog_home_based_001"
         },
         {
-            "type": "Org",
-            "name": "LA Microbusiness Coalition",
-            "id": "org_la_microbiz"
-        },
-        {
             "type": "Criterion",
             "description": "Applicant runs a home-based microbusiness",
             "field": "business_type",
@@ -184,11 +166,6 @@
             "speed": "same_day",
             "amount": 1800,
             "id": "prog_service_worker_001"
-        },
-        {
-            "type": "Org",
-            "name": "LA Workforce Support Network",
-            "id": "org_la_workforce"
         },
         {
             "type": "Criterion",
@@ -244,11 +221,6 @@
             "id": "prog_lahsa_shelter_002"
         },
         {
-            "type": "Org",
-            "name": "Los Angeles Homeless Services Authority",
-            "id": "org_lahsa"
-        },
-        {
             "type": "Criterion",
             "description": "Applicant is unhoused or at immediate risk",
             "field": "urgent_needs",
@@ -266,11 +238,6 @@
             "speed": "1-2_weeks",
             "amount": 7500,
             "id": "prog_childcare_support_001"
-        },
-        {
-            "type": "Org",
-            "name": "Los Angeles Childcare Network",
-            "id": "org_la_childcare"
         },
         {
             "type": "Criterion",
@@ -359,11 +326,6 @@
             "id": "prog_retail_modernization_001"
         },
         {
-            "type": "Org",
-            "name": "LA Small Business Recovery Fund",
-            "id": "org_la_smallbiz"
-        },
-        {
             "type": "Criterion",
             "description": "Applicant operates a retail business",
             "field": "business_type",
@@ -399,11 +361,6 @@
             "id": "prog_cdfi_working_001"
         },
         {
-            "type": "Org",
-            "name": "California Community Development Financial Institution",
-            "id": "org_cdfi_ca"
-        },
-        {
             "type": "Criterion",
             "description": "Retail, services, or food businesses are prioritized",
             "field": "business_type",
@@ -433,11 +390,6 @@
             "speed": "1-3_days",
             "amount": 2500,
             "id": "prog_healthcare_relief_001"
-        },
-        {
-            "type": "Org",
-            "name": "Los Angeles Healthcare Relief Coalition",
-            "id": "org_lahc_relief"
         },
         {
             "type": "Criterion",
@@ -478,11 +430,6 @@
             "id": "prog_community_loan_001"
         },
         {
-            "type": "Org",
-            "name": "Community Development Finance LA",
-            "id": "org_cdfi_la"
-        },
-        {
             "type": "Criterion",
             "description": "Lower-to-mid revenue businesses are prioritized",
             "field": "monthly_revenue",
@@ -517,11 +464,6 @@
             "speed": "1-2_weeks",
             "amount": 50000,
             "id": "prog_sba_microloan_001"
-        },
-        {
-            "type": "Org",
-            "name": "U.S. Small Business Administration",
-            "id": "org_sba"
         },
         {
             "type": "Criterion",
@@ -577,11 +519,6 @@
     ],
     "edges": [
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_gobiz_fee_001",
-            "target": "org_gobiz_ca"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_gobiz_fee_001",
@@ -608,11 +545,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_gobiz_fee_001",
             "target": "doc_fee_notice"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_ewdd_equip_001",
-            "target": "org_ewdd_la"
         },
         {
             "relationship": "REQUIRES",
@@ -648,11 +580,6 @@
             "target": "doc_tax_id"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_211la_utilities_001",
-            "target": "org_211la"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_211la_utilities_001",
@@ -684,11 +611,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_211la_utilities_001",
             "target": "doc_income_proof"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_home_based_001",
-            "target": "org_la_microbiz"
         },
         {
             "relationship": "REQUIRES",
@@ -724,11 +646,6 @@
             "target": "doc_equipment_quote"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_service_worker_001",
-            "target": "org_la_workforce"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_service_worker_001",
@@ -762,11 +679,6 @@
             "target": "doc_bill_due"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_211la_food_002",
-            "target": "org_211la"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_211la_food_002",
@@ -789,11 +701,6 @@
             "target": "doc_household_info"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_lahsa_shelter_002",
-            "target": "org_lahsa"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_lahsa_shelter_002",
@@ -814,11 +721,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_lahsa_shelter_002",
             "target": "doc_referral"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_childcare_support_001",
-            "target": "org_la_childcare"
         },
         {
             "relationship": "REQUIRES",
@@ -852,11 +754,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_childcare_support_001",
             "target": "doc_expense_quote"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_lahsa_rental_001",
-            "target": "org_lahsa"
         },
         {
             "relationship": "REQUIRES",
@@ -897,11 +794,6 @@
             "target": "doc_eviction_notice"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_retail_modernization_001",
-            "target": "org_la_smallbiz"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_retail_modernization_001",
@@ -933,11 +825,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_retail_modernization_001",
             "target": "doc_income_proof"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_cdfi_working_001",
-            "target": "org_cdfi_ca"
         },
         {
             "relationship": "REQUIRES",
@@ -973,11 +860,6 @@
             "target": "doc_income_proof"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_healthcare_relief_001",
-            "target": "org_lahc_relief"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_healthcare_relief_001",
@@ -1009,11 +891,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_healthcare_relief_001",
             "target": "doc_bill_due"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_community_loan_001",
-            "target": "org_cdfi_la"
         },
         {
             "relationship": "REQUIRES",
@@ -1049,11 +926,6 @@
             "target": "doc_revenue_proof"
         },
         {
-            "relationship": "OFFERED_BY",
-            "source": "prog_sba_microloan_001",
-            "target": "org_sba"
-        },
-        {
             "relationship": "REQUIRES",
             "condition_type": "must",
             "source": "prog_sba_microloan_001",
@@ -1085,11 +957,6 @@
             "relationship": "REQUIRES_DOC",
             "source": "prog_sba_microloan_001",
             "target": "doc_financial_statement"
-        },
-        {
-            "relationship": "OFFERED_BY",
-            "source": "prog_food_vendor_001",
-            "target": "org_la_smallbiz"
         },
         {
             "relationship": "REQUIRES",

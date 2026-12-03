@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_food_vendor_001",
     "name": "Neighborhood Food Vendor Recovery Grant",
-    "org_id": "org_la_smallbiz",
-    "org_name": "LA Small Business Recovery Fund",
     "program_type": "grant",
     "description": "Recovery grant for food vendors and small restaurants that need urgent operating support after revenue disruption.",
     "max_amount": 6000,
@@ -37,8 +36,5 @@
         "doc_business_license",
         "doc_recent_sales",
         "doc_expense_receipts"
-    ],
-    "application_url": "https://example.org/la-smallbiz/food-vendor-recovery",
-    "source_url": "https://example.org/la-smallbiz/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491495"
+    ]
 }

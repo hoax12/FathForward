@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_cdfi_working_001",
     "name": "CDFI Community Working Capital Loan",
-    "org_id": "org_cdfi_ca",
-    "org_name": "California Community Development Financial Institution",
     "program_type": "microloan",
     "description": "Flexible small business loan from a community lender with lighter underwriting than traditional banks.",
     "max_amount": 25000,
@@ -41,8 +40,5 @@
         "doc_business_license",
         "doc_bank_statements",
         "doc_income_proof"
-    ],
-    "application_url": "https://example.org/cdfi/community-working-capital",
-    "source_url": "https://example.org/cdfi/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.490899"
+    ]
 }

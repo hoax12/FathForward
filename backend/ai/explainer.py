@@ -28,11 +28,9 @@ def generate_action_plan(intent: ClassifiedIntent, top_matches: List[ProgramMatc
         {
             "program_id": m.program_id,
             "name": m.name,
-            "org_name": m.org_name,
             "program_type": m.program_type,
             "speed_to_fund": m.speed_to_fund,
             "documents_needed": m.documents_needed,
-            "application_url": m.application_url,
             "max_amount": m.max_amount,
             "eligibility_score": m.eligibility_score,
             "eligibility_criteria_met": m.eligibility_criteria_met,

@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_lahsa_rental_001",
     "name": "Emergency Rental Support",
-    "org_id": "org_lahsa",
-    "org_name": "Los Angeles Homeless Services Authority",
     "program_type": "grant",
     "description": "Short-term rental assistance for Los Angeles County residents facing housing instability or eviction risk.",
     "max_amount": 3000,
@@ -42,8 +41,5 @@
         "doc_lease",
         "doc_income_proof",
         "doc_eviction_notice"
-    ],
-    "application_url": "https://example.org/lahsa/emergency-rental-support",
-    "source_url": "https://example.org/lahsa/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.490351"
+    ]
 }

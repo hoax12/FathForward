@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_home_based_001",
     "name": "Home-Based Business Stabilization Grant",
-    "org_id": "org_la_microbiz",
-    "org_name": "LA Microbusiness Coalition",
     "program_type": "grant",
     "description": "Support for home-based businesses needing urgent stabilization help to fulfill orders or recover from disruption.",
     "max_amount": 3500,
@@ -41,8 +40,5 @@
         "doc_business_license",
         "doc_order_history",
         "doc_equipment_quote"
-    ],
-    "application_url": "https://example.org/la-microbiz/home-based-stabilization",
-    "source_url": "https://example.org/la-microbiz/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491827"
+    ]
 }

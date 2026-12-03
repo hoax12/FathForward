@@ -1,198 +1,155 @@
 from __future__ import annotations
 
-import json
+import asyncio
+import logging
+from contextlib import asynccontextmanager, suppress
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from secrets import compare_digest, token_urlsafe
+from threading import Lock
+from time import monotonic
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from ai.ranker import rank_matches
-from ai.classifier import classify_intent
-from ai.extractor import extract_attributes
-from ai.explainer import generate_action_plan
-from ai.ranker import rank_matches
-
-
-# Adjust this import to match your repo layout.
-# If traversal.py lives in backend/graph/traversal.py, this should work when run from backend.
 from graph.traversal import traverse_programs
-from schemas import (
-    IntakeProfile,
-    IntakeResponse,
-    Program,
-    ProgramMatch,
-    RoutingResult,
-    SessionRecord,
-    ClassifiedIntent,
-    ActionStep,
-)
+from schemas import ActionStep, ClassifiedIntent, IntakeProfile, IntakeResponse, Program, RoutingResult
 
-# =============================
-# App setup
-# =============================
+PROGRAM_DIR = Path(__file__).resolve().parent / "data" / "programs"
+SESSION_TTL_SECONDS = 900
+MAX_SESSIONS = 256
+logger = logging.getLogger(__name__)
 
 
-app = FastAPI(title="PathForward API", version="0.1.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-SESSIONS: Dict[str, SessionRecord] = {}
-PROGRAMS: List[Program] = []
+@dataclass(frozen=True)
+class StoredResult:
+    owner_token: str
+    expires_at: float
+    result: RoutingResult
 
 
-@app.on_event("startup")
-def load_program_data() -> None:
-    """Load seeded JSON programs into memory at startup."""
-    global PROGRAMS
-
-    programs_dir = Path("data/programs")
-    loaded: List[Program] = []
-
-    if programs_dir.exists():
-        for path in sorted(programs_dir.glob("*.json")):
-            try:
-                raw = json.loads(path.read_text(encoding="utf-8"))
-                if isinstance(raw, list):
-                    loaded.extend(Program.model_validate(item) for item in raw)
-                else:
-                    loaded.append(Program.model_validate(raw))
-            except Exception as exc:  # pragma: no cover - startup guard
-                print(f"Skipping {path}: {exc}")
-
-    PROGRAMS = loaded
-    print(f"Loaded {len(PROGRAMS)} programs")
+sessions: dict[str, StoredResult] = {}
+session_lock = Lock()
 
 
-# =============================
-# Helpers
-# =============================
+def purge_expired(now: float) -> None:
+    for session_id in [key for key, record in sessions.items() if record.expires_at <= now]:
+        del sessions[session_id]
 
 
-def _fallback_action_plan(
-    intent: ClassifiedIntent,
-    ranked_matches: List[ProgramMatch],
-) -> List[ActionStep]:
-    """Deterministic fallback used when the AI explainer returns nothing."""
-    steps: List[ActionStep] = []
-    if not ranked_matches:
-        return steps
-
-    top = ranked_matches[0]
-    steps.append(ActionStep(
-        description=f"Apply to {top.name} via {top.org_name} — this is your highest-ranked match.",
-        program_id=top.program_id,
-        is_parallel=False,
-    ))
-    if top.documents_needed:
-        steps.append(ActionStep(
-            description=f"Gather required documents before applying: {', '.join(top.documents_needed)}.",
-            program_id=top.program_id,
-            is_parallel=True,
-        ))
-    if len(ranked_matches) > 1:
-        second = ranked_matches[1]
-        steps.append(ActionStep(
-            description=f"Also review {second.name} from {second.org_name} as a strong backup option.",
-            program_id=second.program_id,
-            is_parallel=False,
-        ))
-    if intent.urgency_level == "immediate":
-        steps.append(ActionStep(
-            description="Your situation is urgent — submit your top application today to avoid further delays.",
-            is_parallel=False,
-        ))
-    return steps
+async def clean_up_sessions() -> None:
+    while True:
+        await asyncio.sleep(30)
+        with session_lock:
+            purge_expired(monotonic())
 
 
-def build_routing_result(session_id: str, profile: IntakeProfile) -> RoutingResult:
-    """Run the pure-Python matching pipeline end-to-end."""
-    intent = classify_intent(profile)
-    extracted = extract_attributes(profile.free_text)
-    profile.extracted_attributes.update(extracted)
-
-    raw_matches = traverse_programs(profile, PROGRAMS)
-    ranked_matches = rank_matches(raw_matches, intent, top_k=15)
-
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.programs = [
+        Program.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted(PROGRAM_DIR.glob("*.json"))
+    ]
+    if not app.state.programs:
+        raise RuntimeError("Synthetic program fixtures are missing")
+    cleanup = asyncio.create_task(clean_up_sessions())
     try:
-        action_plan = generate_action_plan(intent, ranked_matches[:3])
-        if not action_plan:
-            action_plan = _fallback_action_plan(intent, ranked_matches)
-    except Exception as exc:
-        print(f"AI action plan failed ({exc!r}), using fallback")
-        action_plan = _fallback_action_plan(intent, ranked_matches)
+        yield
+    finally:
+        cleanup.cancel()
+        with suppress(asyncio.CancelledError):
+            await cleanup
+        with session_lock:
+            sessions.clear()
 
-    fairness_flags: List[str] = []
-    if profile.location.county and profile.location.county.lower() != "los angeles":
-        fairness_flags.append("Profile is outside the LA County demo scope")
 
+app = FastAPI(title="PathForward Demo API", version="0.2.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def prevent_api_caching(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": "Invalid structured intake."})
+
+
+def build_routing_result(session_id: str, profile: IntakeProfile, programs: list[Program]) -> RoutingResult:
+    primary_need = profile.urgent_needs[0] if profile.urgent_needs else "general_assistance"
+    intent = ClassifiedIntent(primary_intent=primary_need)
+    county = profile.location.county
+    flags = []
+    matches = []
+    if county is None:
+        flags.append("Select Los Angeles County to run the demo screening.")
+    elif county != "Los Angeles":
+        flags.append("This demo covers Los Angeles County.")
+    else:
+        matches = rank_matches(traverse_programs(profile, programs), intent, top_k=15)
+
+    steps = []
+    if matches:
+        steps.append(ActionStep(
+            description=f"Review the example criteria for {matches[0].name}.",
+            program_id=matches[0].program_id,
+        ))
     return RoutingResult(
-        session_id=session_id,
-        classified_intent=intent,
-        ranked_matches=ranked_matches,
-        action_plan=action_plan,
-        fairness_flags=fairness_flags,
+        session_id=session_id, classified_intent=intent, ranked_matches=matches,
+        action_plan=steps, fairness_flags=flags,
     )
 
 
-def process_session(session_id: str, profile: IntakeProfile) -> None:
-    """Background task that evaluates the profile and stores the result."""
-    try:
-        result = build_routing_result(session_id, profile)
-        SESSIONS[session_id] = SessionRecord(status="complete", result=result)
-    except Exception as exc:  # pragma: no cover - runtime safety
-        SESSIONS[session_id] = SessionRecord(status="error", error=str(exc))
-
-
-# =============================
-# Routes
-# =============================
-
-
 @app.get("/health")
-def health() -> Dict[str, Any]:
-    """Basic service health check."""
-    return {
-        "status": "ok",
-        "graph_loaded": len(PROGRAMS) > 0,
-        "program_count": len(PROGRAMS),
-    }
+def health(request: Request) -> dict:
+    return {"status": "ok", "graph_loaded": bool(request.app.state.programs),
+            "program_count": len(request.app.state.programs)}
 
 
 @app.post("/api/intake", response_model=IntakeResponse)
-def intake(profile: IntakeProfile, background_tasks: BackgroundTasks) -> IntakeResponse:
-    """Accept intake data and start routing in the background."""
-    session_id = profile.session_id or str(uuid4())
-    profile.session_id = session_id
+def intake(profile: IntakeProfile, request: Request) -> IntakeResponse:
+    session_id = str(uuid4())
+    owner_token = token_urlsafe(32)
+    try:
+        result = build_routing_result(session_id, profile, request.app.state.programs)
+    except Exception:
+        logger.error("Synthetic screening failed")
+        raise HTTPException(status_code=500, detail="Screening failed.") from None
+    with session_lock:
+        now = monotonic()
+        purge_expired(now)
+        if len(sessions) >= MAX_SESSIONS:
+            raise HTTPException(status_code=503, detail="Demo is busy. Try again later.")
+        sessions[session_id] = StoredResult(owner_token, now + SESSION_TTL_SECONDS, result)
+    return IntakeResponse(session_id=session_id, owner_token=owner_token, status="complete")
 
-    SESSIONS[session_id] = SessionRecord(status="processing")
-    background_tasks.add_task(process_session, session_id, profile)
 
-    return IntakeResponse(session_id=session_id, status="processing")
+def owned_result(session_id: str, authorization: str | None) -> StoredResult:
+    purge_expired(monotonic())
+    record = sessions.get(session_id)
+    if not record or not authorization or not compare_digest(
+        authorization.encode("utf-8"), f"Bearer {record.owner_token}".encode("ascii")
+    ):
+        raise HTTPException(status_code=404, detail="Session not found or expired.")
+    return record
 
 
 @app.get("/api/results/{session_id}", response_model=RoutingResult)
-def get_results(session_id: str) -> RoutingResult:
-    """Fetch completed routing results for a given session."""
-    record = SESSIONS.get(session_id)
-
-    if record is None:
-        raise HTTPException(status_code=404, detail="Session not found")
-
-    if record.status == "error":
-        raise HTTPException(status_code=500, detail=record.error or "Processing failed")
-
-    if record.status != "complete" or record.result is None:
-        raise HTTPException(status_code=202, detail="Results are still processing")
-
-    return record.result
+def get_results(session_id: str, authorization: str | None = Header(default=None)) -> RoutingResult:
+    with session_lock:
+        return owned_result(session_id, authorization).result
 
 
-# Optional local entrypoint:
-# uvicorn backend_main:app --reload --port 8000
+@app.delete("/api/results/{session_id}", status_code=204)
+def delete_results(session_id: str, authorization: str | None = Header(default=None)) -> Response:
+    with session_lock:
+        owned_result(session_id, authorization)
+        del sessions[session_id]
+    return Response(status_code=204)

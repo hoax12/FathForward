@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { RoutingResult } from '../lib/types'
-import { fetchResults } from '../lib/api'
+import { deleteResults, fetchResults } from '../lib/api'
 import ProgramCard from '../components/Results/ProgramCard'
 import ActionPlan from '../components/Results/ActionPlan'
 import IntentBadge from '../components/Results/IntentBadge'
@@ -12,7 +12,7 @@ function LoadingScreen() {
       <div className="text-center">
         <div className="w-14 h-14 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-5" />
         <p className="text-gray-800 font-semibold text-lg">Matching your profile…</p>
-        <p className="text-gray-400 text-sm mt-2">Checking eligibility across LA County programs</p>
+        <p className="text-gray-400 text-sm mt-2">Checking synthetic criteria for the LA County demo</p>
         <div className="mt-5 flex justify-center gap-1.5">
           {['Evaluating needs', 'Scoring programs', 'Building plan'].map((label, i) => (
             <span
@@ -49,6 +49,9 @@ function ErrorScreen({ message }: { message: string }) {
 const CARDS_DEFAULT = 5
 
 export default function ResultsPage() {
+  const navigate = useNavigate()
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const { sessionId } = useParams<{ sessionId: string }>()
   const [result, setResult] = useState<RoutingResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -58,22 +61,12 @@ export default function ResultsPage() {
     if (!sessionId) return
     let active = true
 
-    const poll = async () => {
-      try {
-        const data = await fetchResults(sessionId)
-        if (!active) return
-        if (data !== null) {
-          setResult(data)
-        } else {
-          setTimeout(poll, 1500)
-        }
-      } catch (err) {
-        if (!active) return
-        setError(err instanceof Error ? err.message : 'Failed to load results')
-      }
-    }
-
-    void poll()
+    setResult(null)
+    setError(null)
+    fetchResults(sessionId).then(
+      data => { if (active) setResult(data) },
+      err => { if (active) setError(err instanceof Error ? err.message : 'Failed to load results') },
+    )
     return () => {
       active = false
     }
@@ -83,7 +76,18 @@ export default function ResultsPage() {
   if (!result) return <LoadingScreen />
 
   const { classified_intent, ranked_matches, action_plan, fairness_flags, generated_at } = result
-  const topAmount = ranked_matches.find(m => m.max_amount != null)?.max_amount
+  const clearResult = async () => {
+    if (!sessionId) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteResults(sessionId)
+      navigate('/', { replace: true })
+    } catch {
+      setDeleteError('Could not delete this result. Try again.')
+      setDeleting(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -95,23 +99,24 @@ export default function ResultsPage() {
             <Link to="/" className="text-sm text-indigo-600 hover:underline block mb-2 font-medium">
               ← New search
             </Link>
-            <h1 className="text-2xl font-bold text-gray-900">Your Matches</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Demo screening results</h1>
           </div>
           <IntentBadge intent={classified_intent} />
         </div>
+
+        <p className="mb-4 text-sm text-gray-700">Synthetic program data for demonstration only. For real assistance, contact your utility provider or a local referral service.</p>
+        <button type="button" disabled={deleting} onClick={clearResult}
+          className="mb-4 text-sm font-medium text-indigo-700 underline">
+          Delete this result
+        </button>
+        {deleteError && <p role="alert" className="mb-4 text-sm text-red-700">{deleteError}</p>}
 
         {/* Stats bar */}
         <div className="flex gap-3 mb-6 flex-wrap">
           <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm shadow-sm">
             <span className="text-indigo-500 font-bold">{ranked_matches.length}</span>
-            <span className="text-gray-500">programs matched</span>
+            <span className="text-gray-500">synthetic examples matched</span>
           </div>
-          {topAmount != null && (
-            <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm shadow-sm">
-              <span className="text-green-600 font-bold">Up to ${topAmount.toLocaleString()}</span>
-              <span className="text-gray-500">available</span>
-            </div>
-          )}
           {action_plan.length > 0 && (
             <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm shadow-sm">
               <span className="text-purple-500 font-bold">{action_plan.length}</span>
@@ -131,8 +136,8 @@ export default function ResultsPage() {
         <div className="space-y-4 mb-8">
           {ranked_matches.length === 0 ? (
             <div className="text-center py-16 text-gray-400">
-              <p className="text-lg mb-1">No programs matched</p>
-              <p className="text-sm">Try adjusting your profile details.</p>
+              <p className="text-lg mb-1">No synthetic examples matched</p>
+              <p className="text-sm">The demo could not establish all required criteria for any example.</p>
             </div>
           ) : (
             <>

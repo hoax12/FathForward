@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_ewdd_equip_001",
     "name": "Small Business Equipment Micro-Grant",
-    "org_id": "org_ewdd_la",
-    "org_name": "Los Angeles Economic and Workforce Development Department",
     "program_type": "grant",
     "description": "Micro-grant for small businesses in Los Angeles County that need urgent equipment repair or replacement.",
     "max_amount": 5000,
@@ -37,8 +36,5 @@
         "doc_business_license",
         "doc_equipment_quote",
         "doc_tax_id"
-    ],
-    "application_url": "https://example.org/ewdd/equipment-micro-grant",
-    "source_url": "https://example.org/ewdd/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.490096"
+    ]
 }

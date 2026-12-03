@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_sba_microloan_001",
     "name": "Microloan Starter Loan",
-    "org_id": "org_sba",
-    "org_name": "U.S. Small Business Administration",
     "program_type": "microloan",
     "description": "Small-dollar loan for startup and very small business working capital needs.",
     "max_amount": 50000,
@@ -37,8 +36,5 @@
         "doc_business_plan",
         "doc_tax_returns",
         "doc_financial_statement"
-    ],
-    "application_url": "https://example.org/sba/microloan-starter",
-    "source_url": "https://example.org/sba/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.490781"
+    ]
 }

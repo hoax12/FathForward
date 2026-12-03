@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_lahsa_shelter_002",
     "name": "Temporary Shelter Placement Fund",
-    "org_id": "org_lahsa",
-    "org_name": "Los Angeles Homeless Services Authority",
     "program_type": "grant",
     "description": "Temporary shelter placement support for individuals experiencing homelessness or immediate risk of homelessness.",
     "max_amount": 1500,
@@ -28,8 +27,5 @@
     "documents_needed": [
         "doc_id_optional",
         "doc_referral"
-    ],
-    "application_url": "https://example.org/lahsa/temporary-shelter-placement",
-    "source_url": "https://example.org/lahsa/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.490664"
+    ]
 }

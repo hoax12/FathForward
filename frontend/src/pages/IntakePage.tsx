@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import type { IntakeProfile, IncomeBand, EmploymentStatus, BusinessType } from '../lib/types'
 import { submitIntake } from '../lib/api'
 
-const STEPS = ['Basic Info', 'Needs & Urgency', 'Your Situation']
+const STEPS = ['Basic Info', 'Needs & Urgency', 'Review']
 
 const INCOME_OPTIONS: IncomeBand[] = ['0-20k', '20-35k', '35-50k', '50-75k', '75k+']
 
@@ -23,26 +23,30 @@ const BUSINESS_OPTIONS: { value: BusinessType; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 
-const URGENT_NEEDS = ['equipment', 'cash flow', 'rent', 'food', 'utilities', 'childcare', 'healthcare', 'legal']
+const URGENT_NEEDS = [
+  ['equipment', 'Equipment'], ['cashflow', 'Cash flow'], ['housing', 'Rent or shelter'],
+  ['food', 'Food'], ['utilities', 'Utilities'], ['childcare', 'Childcare'],
+  ['healthcare', 'Healthcare'], ['legal', 'Legal'], ['licensing', 'Business licensing'],
+] as const
 
 interface FormState {
   zip_code: string
   city: string
-  income_band: IncomeBand
-  employment_status: EmploymentStatus
+  county: string
+  income_band: IncomeBand | null
+  employment_status: EmploymentStatus | null
   business_type: BusinessType | ''
   urgent_needs: string[]
-  free_text: string
 }
 
 const INITIAL: FormState = {
   zip_code: '',
   city: '',
-  income_band: '20-35k',
-  employment_status: 'self_employed',
+  county: '',
+  income_band: null,
+  employment_status: null,
   business_type: '',
   urgent_needs: [],
-  free_text: '',
 }
 
 const DEMOS: { label: string; subtitle: string; form: FormState }[] = [
@@ -52,12 +56,11 @@ const DEMOS: { label: string; subtitle: string; form: FormState }[] = [
     form: {
       zip_code: '90011',
       city: 'Los Angeles',
+      county: 'Los Angeles',
       income_band: '20-35k',
       employment_status: 'self_employed',
       business_type: 'food',
       urgent_needs: ['equipment'],
-      free_text:
-        "My mixer broke last week and I can't fulfill my catering orders. I need equipment funding urgently or I'll miss my orders next Friday.",
     },
   },
   {
@@ -66,12 +69,11 @@ const DEMOS: { label: string; subtitle: string; form: FormState }[] = [
     form: {
       zip_code: '90034',
       city: 'Los Angeles',
+      county: 'Los Angeles',
       income_band: '35-50k',
       employment_status: '1099_contractor',
       business_type: 'healthcare',
-      urgent_needs: ['cash flow'],
-      free_text:
-        "I'm a home healthcare aide on 1099. My reimbursement is 3 weeks late and my bills are due today. I need bridge funding to cover the cash flow gap.",
+      urgent_needs: ['cashflow'],
     },
   },
 ]
@@ -108,17 +110,15 @@ export default function IntakePage() {
         location: {
           zip_code: form.zip_code || undefined,
           city: form.city || undefined,
-          county: 'Los Angeles',
+          county: form.county || undefined,
         },
         income_band: form.income_band,
         employment_status: form.employment_status,
         business_type: form.business_type || null,
-        urgent_needs: form.urgent_needs,
-        free_text: form.free_text,
-        has_paypal_account: false,
-        extracted_attributes: {},
+        urgent_needs: form.urgent_needs.length ? form.urgent_needs : undefined,
       }
-      const { session_id } = await submitIntake(profile)
+      const { session_id, owner_token } = await submitIntake(profile)
+      sessionStorage.setItem(`pathforward:${session_id}`, owner_token)
       navigate(`/results/${session_id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -181,11 +181,12 @@ export default function IntakePage() {
             <div className="grid grid-cols-2 gap-4">
               {(['zip_code', 'city'] as const).map((field, i) => (
                 <div key={field}>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor={field} className="block text-sm font-medium text-gray-700 mb-1">
                     {i === 0 ? 'ZIP Code' : 'City'}
                   </label>
                   <input
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    id={field}
                     value={form[field]}
                     onChange={e => set(field, e.target.value)}
                     placeholder={i === 0 ? '90011' : 'Los Angeles'}
@@ -194,6 +195,18 @@ export default function IntakePage() {
                 </div>
               ))}
             </div>
+            <label className="block text-sm font-medium text-gray-700">
+              County
+              <select
+                className="block mt-1 w-full border border-gray-300 rounded-lg px-3 py-2"
+                value={form.county}
+                onChange={e => set('county', e.target.value)}
+              >
+                <option value="">Unknown or unspecified</option>
+                <option value="Los Angeles">Los Angeles County</option>
+                <option value="Outside Los Angeles">Another county</option>
+              </select>
+            </label>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Annual Income</label>
               <div className="grid grid-cols-3 gap-2">
@@ -243,7 +256,7 @@ export default function IntakePage() {
                 Urgent Needs <span className="font-normal text-gray-400">(select all that apply)</span>
               </label>
               <div className="flex flex-wrap gap-2">
-                {URGENT_NEEDS.map(need => (
+                {URGENT_NEEDS.map(([need, label]) => (
                   <button
                     key={need}
                     type="button"
@@ -254,7 +267,7 @@ export default function IntakePage() {
                         : 'border-gray-300 text-gray-700 hover:border-indigo-400'
                     }`}
                   >
-                    {need}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -285,17 +298,11 @@ export default function IntakePage() {
 
         {/* Step 3 */}
         {step === 2 && (
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600">
-              Tell us more in your own words. What&apos;s your most pressing situation right now?
-            </p>
-            <textarea
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-              rows={6}
-              value={form.free_text}
-              onChange={e => set('free_text', e.target.value)}
-              placeholder="My mixer broke last week and I need to fulfill catering orders by Friday…"
-            />
+          <div className="space-y-2 text-sm text-gray-700">
+            <p>County: {form.county || 'Unspecified'}</p>
+            <p>Annual income: {form.income_band || 'Unspecified'}</p>
+            <p>Employment: {EMPLOYMENT_OPTIONS.find(option => option.value === form.employment_status)?.label || 'Unspecified'}</p>
+            <p>Needs: {URGENT_NEEDS.filter(([need]) => form.urgent_needs.includes(need)).map(([, label]) => label).join(', ') || 'Unspecified'}</p>
           </div>
         )}
 

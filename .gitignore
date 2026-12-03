@@ -1,1 +1,12 @@
-backend/.env
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.baseline-venv/
+node_modules/
+dist/
+.vite/
+playwright-report/
+test-results/

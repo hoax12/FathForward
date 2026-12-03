@@ -1,8 +1,7 @@
 {
+    "data_kind": "synthetic",
     "program_id": "prog_retail_modernization_001",
     "name": "Retail Modernization Grant",
-    "org_id": "org_la_smallbiz",
-    "org_name": "LA Small Business Recovery Fund",
     "program_type": "grant",
     "description": "Grant to help small retail businesses replace broken systems, improve storefront readiness, or buy essentials.",
     "max_amount": 4000,
@@ -37,8 +36,5 @@
         "doc_business_license",
         "doc_vendor_quote",
         "doc_income_proof"
-    ],
-    "application_url": "https://example.org/la-smallbiz/retail-modernization",
-    "source_url": "https://example.org/la-smallbiz/source-page",
-    "data_verified_date": "2026-04-17T19:08:42.491611"
+    ]
 }

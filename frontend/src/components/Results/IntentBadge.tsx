@@ -5,9 +5,10 @@ interface Props {
 }
 
 const INTENT_LABELS: Record<string, string> = {
-  equipment_emergency: 'Equipment Emergency',
-  cashflow_gap: 'Cash Flow Gap',
-  housing_need: 'Housing Need',
+  equipment: 'Equipment',
+  cashflow: 'Cash flow',
+  housing: 'Housing',
+  utilities: 'Utilities',
   general_assistance: 'General Assistance',
 }
 
@@ -30,10 +31,11 @@ export default function IntentBadge({ intent }: Props) {
   return (
     <div className="text-right">
       <div className="text-sm font-semibold text-gray-900">{label}</div>
-      <div className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full border font-medium ${URGENCY_COLORS[intent.urgency_level]}`}>
-        {URGENCY_LABELS[intent.urgency_level]}
-      </div>
-      <div className="text-xs text-gray-400 mt-1">{Math.round(intent.confidence * 100)}% confidence</div>
+      {intent.urgency_level && (
+        <div className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full border font-medium ${URGENCY_COLORS[intent.urgency_level]}`}>
+          {URGENCY_LABELS[intent.urgency_level]}
+        </div>
+      )}
     </div>
   )
 }
