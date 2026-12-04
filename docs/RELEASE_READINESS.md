@@ -89,3 +89,23 @@ Two isolated runs completed 84/84 sessions each at 7.26–7.40 successful reques
 ### Independent review corrections
 
 The ZIP reviewer reproduced the three visible-set comparisons and reported 26 available backend tests. The local PostgreSQL run includes a separate restart regression. It reproduced the idle sweep defect before the fix and verified physical deletion of the expired session and dependent rows after the fix. Result cards now expose the pinned policy version through keyboard-operable details. The image scan evidence above refers to the original tested image IDs. The full-chain gate and hosted reverse-proxy checks remain release requirements.
+
+## v2.1.0-rc.1 release handoff
+
+The local release candidate is a keyless fictional utility-screening demo with deterministic policy evaluation, accessible policy-version disclosures and PostgreSQL retention that continues on an idle API. The latest complete local suite on the approved application correction `dd70b90` passed **41 backend and PostgreSQL tests and 11 Edge Playwright tests**. The browser suite included keyboard and axe checks at three viewport sizes. The release handoff also independently confirmed both provider credentials were absent inside the API container. Public screening, readiness, guards and deletion passed directly on port 18081 and through the frontend proxy on port 18082.
+
+The release tag identifies the source and runbooks. Hosted CI, approval to publish and deploy, account quota checks, edge checks and the full image-chain gate remain open. The earlier final OS scans reported zero high or critical findings on their scanned runtime image IDs. The build-only Node zlib finding `CVE-2023-45853`, local PostgreSQL libxml2 finding `CVE-2026-6653` and other ancestor findings remain visible. Gemini is still mock-tested and has zero live observations. API and infrastructure spend for this handoff was $0. [Deployment and hosted CI](DEPLOYMENT.md#publish-and-verify-the-tagged-release) · [Security](SECURITY.md#release-candidate-rescan) · [Gemini smoke](EXTERNAL_VALIDATION.md#exact-loopback-gemini-smoke-commands)
+
+### Reproduce the final source archive
+
+```powershell
+git -c core.autocrlf=false archive --format=zip --output ../PathForward_2.1.0-rc.1_Source.zip v2.1.0-rc.1
+python -B scripts/scan_credentials.py --zip ../PathForward_2.1.0-rc.1_Source.zip
+```
+
+### Resume-ready accomplishments
+
+- Built a keyless React, FastAPI and PostgreSQL screening demo with version-pinned deterministic policy evaluation, owner-only sessions, background retention and accessible result disclosures.
+- Verified the release with 41 backend tests and 11 browser tests, including keyboard and axe coverage and direct and proxied keyless public checks.
+- Evaluated three questioning strategies on 60 frozen synthetic cases and published the absence of a measurable adaptive burden or maintenance advantage in the tested scenarios.
+- Remediated 127 high or critical OS-package advisory rows across two scanned runtime images and published unresolved build and local database risks as release gates.

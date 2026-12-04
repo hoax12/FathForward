@@ -57,3 +57,56 @@ Keep unresolved cases referral-only. Policy approval, adding a new sourced versi
 Schedule 5–8 consenting adults according to the [research protocol](USER_RESEARCH.md). Before each session, start the local release and run `python scripts/check_release.py --port 18082`. Use the [moderator script](research/MODERATOR.md), fictional task sheets, feedback form and anonymized results template. Record test build, browser, viewport, accommodations, elapsed time and observed result comprehension. Counterbalance the order when comparing modes. Use the confirmed keyless build for the core tasks. Skip live extraction unless separate tier and privacy checks pass.
 
 Separately have a reviewer complete keyboard and screen-reader checks with a documented browser and assistive technology. Record the announced labels, focus changes, dynamic outcomes, error messages and recovery after reload. Automated axe results remain a separate evidence stream. No participant or manual assistive-technology results are currently available.
+
+### Exact loopback Gemini smoke commands
+
+Run only with explicit authorization, a confirmed free-tier project with billing disabled, access to `gemini-3.1-flash-lite`, and verified RPM, TPM and daily headroom. Keep retries within the verified quota. Limit the first run to one fictional message and expand in disjoint slices after reviewing the result. Use an operator-only output directory outside Git.
+
+In the first PowerShell session, start the local PostgreSQL service and use its migrated database URL. From the repository root:
+
+```powershell
+docker compose --env-file .env.phase1.local up -d --wait db
+Set-Location backend
+$env:DATABASE_URL = Read-Host -MaskInput 'Local PostgreSQL SQLAlchemy URL'
+python -B -m alembic upgrade head
+if ($LASTEXITCODE -ne 0) { throw 'Local migration failed.' }
+$env:PATHFORWARD_PUBLIC_DEMO = '0'
+$env:PATHFORWARD_APPROVED_POLICY_DIGESTS = ''
+$env:LLM_PROVIDER = 'gemini'
+$env:GEMINI_MODEL = 'gemini-3.1-flash-lite'
+$env:PATHFORWARD_ENABLE_PROVIDER_CALLS = '1'
+$env:GEMINI_FREE_TIER_CONFIRMED = '1'
+$env:MAX_LLM_CALLS_PER_SESSION = '1'
+$env:MAX_LLM_GLOBAL_CALLS_PER_MINUTE = '1'
+$env:MAX_LLM_GLOBAL_CALLS_PER_DAY = '1'
+$env:GEMINI_API_KEY = Read-Host -MaskInput 'Verified free-tier Gemini API key'
+try {
+  python -B -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
+} finally {
+  Remove-Item Env:GEMINI_API_KEY,Env:DATABASE_URL,Env:PATHFORWARD_ENABLE_PROVIDER_CALLS,Env:GEMINI_FREE_TIER_CONFIRMED
+}
+```
+
+In a second PowerShell session from the repository root, verify the fixture offline first and use the same Gemini configuration and key for the live entry-point guard.
+
+```powershell
+Set-Location backend
+python -B -m ai.live_smoke
+$env:LLM_PROVIDER = 'gemini'
+$env:GEMINI_MODEL = 'gemini-3.1-flash-lite'
+$env:PATHFORWARD_ENABLE_PROVIDER_CALLS = '1'
+$env:GEMINI_FREE_TIER_CONFIRMED = '1'
+$env:MAX_LLM_CALLS_PER_SESSION = '1'
+$env:MAX_LLM_GLOBAL_CALLS_PER_MINUTE = '1'
+$env:MAX_LLM_GLOBAL_CALLS_PER_DAY = '1'
+$outputDir = Read-Host 'Existing private output directory outside Git'
+if (-not (Test-Path -LiteralPath $outputDir -PathType Container)) { throw 'Output directory is unavailable.' }
+try {
+  $env:GEMINI_API_KEY = Read-Host -MaskInput 'Same verified free-tier Gemini API key'
+  python -B -m ai.live_smoke --live --port 8000 --offset 0 --count 1 --output (Join-Path $outputDir 'gemini-rc1-smoke.json')
+} finally {
+  Remove-Item Env:GEMINI_API_KEY,Env:PATHFORWARD_ENABLE_PROVIDER_CALLS,Env:GEMINI_FREE_TIER_CONFIRMED
+}
+```
+
+Stop Uvicorn after the smoke test. Treat refusal, quota exhaustion, invalid schema or unavailable service as observed outcomes. Increase the budget for additional offsets only after rechecking actual free-tier headroom. The current release has zero live Gemini observations. [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing)

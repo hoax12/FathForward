@@ -63,3 +63,73 @@ The intended release uses Render Free for a fictional demo and Neon Free for Pos
 ### Hosted reverse-proxy release gate
 
 On the approved hosted endpoint, verify HTTPS, liveness and readiness through the actual edge. Exercise fictional screening and owner deletion. Check effective per-peer and global rate limits with representative clients and a controlled burst. Confirm HTTP 429 is distinguishable from backend failures, client-supplied forwarding headers cannot bypass limits, and edge logs exclude ownership tokens and intake. A proxy may map users to one shared peer limit. Record the observed behavior before opening access. Keep full-chain findings visible in release review.
+
+## Publish and verify the tagged release
+
+Run these commands from the repository root only after explicit approval to publish to GitHub. They target the existing default branch, `master`, on `hoax12/PathForward`. The push is atomic and uses the immutable tagged commit for both refs. If branch protection, a non-fast-forward update, or an existing remote tag rejects it, stop and resolve through the repository's normal review process.
+
+```powershell
+gh auth status --hostname github.com
+git remote get-url origin
+git fetch origin master
+git merge-base --is-ancestor origin/master 'v2.1.0-rc.1^{commit}'
+if ($LASTEXITCODE -ne 0) { throw 'The release is not a fast-forward from origin/master.' }
+$release = git rev-parse 'v2.1.0-rc.1^{commit}'
+git push --atomic origin "${release}:refs/heads/master" 'refs/tags/v2.1.0-rc.1:refs/tags/v2.1.0-rc.1'
+if ($LASTEXITCODE -ne 0) { throw 'Release refs were not published.' }
+gh run list --repo hoax12/PathForward --workflow ci.yml --branch master --event push --commit $release --limit 10
+$ciRun = Read-Host 'Enter the master push workflow run ID for this SHA'
+gh run watch $ciRun --repo hoax12/PathForward --exit-status
+if ($LASTEXITCODE -ne 0) { throw 'Hosted CI did not pass.' }
+gh run view $ciRun --repo hoax12/PathForward --json headSha,conclusion,jobs
+gh workflow run ci.yml --repo hoax12/PathForward --ref v2.1.0-rc.1
+gh run list --repo hoax12/PathForward --workflow ci.yml --event workflow_dispatch --commit $release --limit 10
+$auditRun = Read-Host 'Enter the tag-dispatched workflow run ID for this SHA'
+gh run watch $auditRun --repo hoax12/PathForward --exit-status
+gh run view $auditRun --repo hoax12/PathForward --json headSha,conclusion,jobs
+gh run download $auditRun --repo hoax12/PathForward --name pathforward-release-os-scan --dir ../pathforward-rc1-hosted-scan
+```
+
+If a newly dispatched run is missing from the list, repeat the list command until the matching run appears. Verify `headSha` equals `$release` and inspect every job conclusion. The image audit is expected to fail on the recorded full chain. Preserve its artifact even when the audit fails. The release stays blocked until image findings are resolved or the authorized security reviewer records an explicit decision on the full scope. [GitHub CLI workflow dispatch](https://cli.github.com/manual/gh_workflow_run) · [Image-chain audit](SECURITY.md#release-candidate-rescan)
+
+## Render Free and Neon Free execution
+
+Use the account checkpoint above before creating anything. In both dashboards, verify Free tier and remaining capacity and confirm that exceeding a limit cannot incur charges under the selected account settings. Check Render's compute hours, build minutes and egress, and Neon's storage, compute and public transfer. Budget for retention queries while the API runs. Stop if these checks, the image gate, managed PostgreSQL patch review or deployment approval are unresolved. [Render Free](https://render.com/docs/free) · [Neon Free](https://neon.com/docs/introduction/plans)
+
+1. After authorization, create a Neon Free PostgreSQL 17 project. Record its region, prior schema revision and available recovery or restore window. Use the console's direct connection parameters for migrations and a TLS connection string in the Render secret store for the service. A pooled runtime endpoint is allowed if it passes readiness. Retain the provider's TLS parameters and use the SQLAlchemy driver prefix `postgresql+psycopg://`.
+2. In an operator-only PowerShell session with runtime dependencies installed, run these commands from the tagged checkout. Enter the direct TLS URL through the masked prompt.
+
+   ```powershell
+   Set-Location backend
+   $env:DATABASE_URL = Read-Host -MaskInput 'Neon direct SQLAlchemy TLS URL'
+   try {
+     python -B -m alembic current
+     if ($LASTEXITCODE -ne 0) { throw 'Cannot read migration state.' }
+     python -B -m alembic upgrade head
+     if ($LASTEXITCODE -ne 0) { throw 'Migration failed.' }
+     python -B -m alembic check
+     if ($LASTEXITCODE -ne 0) { throw 'Schema comparison failed.' }
+     python -B -m alembic current
+   } finally {
+     Remove-Item Env:DATABASE_URL
+   }
+   ```
+
+3. Configure a Render Free Docker Web Service with automatic deployment disabled. Use the repository root and `Dockerfile`. The final stage is `backend`, which bundles React. Use the image's startup command, Render's injected `PORT` and `/health` for liveness. Manually select the approved tagged commit after the preceding gates clear.
+4. Set the following runtime variables in the dashboard. Keep empty entries unset where the platform allows it.
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | Secret Neon TLS runtime URL |
+   | `PATHFORWARD_PUBLIC_DEMO` | `1` |
+   | `PATHFORWARD_AUTO_MIGRATE` | `0` after the direct migration |
+   | `LLM_PROVIDER` | `none` |
+   | `PATHFORWARD_ENABLE_PROVIDER_CALLS` | `0` |
+   | `GEMINI_FREE_TIER_CONFIRMED` | `0` |
+   | `GEMINI_API_KEY`, `OPENAI_API_KEY` | Unset |
+   | `CORS_ALLOWED_ORIGINS`, `PATHFORWARD_APPROVED_POLICY_DIGESTS` | Unset for same-origin fictional screening |
+   | `HTTP_REQUESTS_PER_PEER_MINUTE`, `HTTP_REQUESTS_GLOBAL_MINUTE` | `180`, `1200` |
+   | `PORT` | Render-injected |
+
+5. After starting the approved revision, verify `/ready` and the [hosted reverse-proxy gate](#hosted-reverse-proxy-release-gate). Confirm public fictional-only screening, referral-only provider policies, mocked example labels, blocked extraction and legacy routes, owner-only access, expiry and deletion. Record the build ID, schema revision and account usage.
+6. On failure, suspend the service or remove it from traffic. Use Render's rollback to the prior deployment only after verifying schema compatibility and the prior release's security posture. Keep provider calls disabled. For schema incompatibility, use a separately approved, rehearsed downgrade or recovery from the recorded Neon recovery point. If there is no safe prior release on the first deployment, leave it offline. Recheck readiness, public behavior and quotas before resuming.
