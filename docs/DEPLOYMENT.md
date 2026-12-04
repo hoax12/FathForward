@@ -15,7 +15,7 @@ python scripts/check_release.py --port 18082
 
 The API image serves the bundled React assets at port 18081. The separate Nginx frontend at 18082 proxies the same API. Both bind to loopback. PostgreSQL becomes healthy first, a one-shot Alembic service applies migrations next, and the API verifies the schema revision before the frontend starts. Base image digests, npm dependencies, and Python versions are pinned. Rebuild and review these pins periodically. The frontend and API run unprivileged. Pass the database URL via the host secret store. Avoid printing a rendered Compose configuration with expanded credentials.
 
-Use `/health` for liveness and `/ready` to verify the database schema during release. On an idle free database, frequent readiness probes can keep compute warm. Use a platform liveness probe and targeted readiness checks. The retention task runs at startup and after session activity. While the service is stopped, expired records are rejected on return and physically purged after startup.
+Use `/health` for liveness and `/ready` to verify the database schema during release. On an idle free database, frequent readiness probes can keep compute warm. Use a platform liveness probe and targeted readiness checks. The retention task sweeps PostgreSQL at startup and every 60 seconds while the API runs, including when there is no session traffic. Owner requests reject expired records immediately. A running idle API can keep database compute warm, so validate free-tier usage. After a stop or suspension, physical deletion resumes on startup.
 
 ## Hosting assessment
 
@@ -59,3 +59,7 @@ The intended release uses Render Free for a fictional demo and Neon Free for Pos
 3. Set `DATABASE_URL` through the Render secret environment, `PATHFORWARD_PUBLIC_DEMO=1`, `LLM_PROVIDER=none`, and `PATHFORWARD_ENABLE_PROVIDER_CALLS=0`. Keep keys, approval digests and cross-origin allowlists empty. Leave `PATHFORWARD_AUTO_MIGRATE=0` after a direct migration. If direct operator migration is unavailable, use the approved single-service startup migration procedure above.
 4. Configure `/health` for liveness and check `/ready` on release. Verify TLS, cold-start recovery, expected rate limiting, fictional presets, mocked example labels, blocked legacy and unrestricted extraction routes, owner access, expiry and deletion. Inspect platform edge logs with fictional markers before any wider exposure. The API intentionally uses process-local request limits and rejects proxy-supplied client identity.
 5. Record the approved revision and built image identifier. If verification fails, remove the deployment from service and follow the rollback steps above. Hosted CI and provider-specific behavior await access and authorization.
+
+### Hosted reverse-proxy release gate
+
+On the approved hosted endpoint, verify HTTPS, liveness and readiness through the actual edge. Exercise fictional screening and owner deletion. Check effective per-peer and global rate limits with representative clients and a controlled burst. Confirm HTTP 429 is distinguishable from backend failures, client-supplied forwarding headers cannot bypass limits, and edge logs exclude ownership tokens and intake. A proxy may map users to one shared peer limit. Record the observed behavior before opening access. Keep full-chain findings visible in release review.

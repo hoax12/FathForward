@@ -2,7 +2,7 @@
 
 ## Frozen screening set and question burden
 
-The 60-case evaluation set contains 40 development cases and a visible 20-case holdout. Labels were accessible during implementation. Both question strategies matched 40/40 development target dispositions. The held-out evaluator matched 20/20. These are synthetic outcomes. Static ordering asked 459 questions and adaptive ordering asked 461. See [per-case burden and policy change effort](PHASE2_REVIEW.md). The seven referrals requiring human verification are itemized in [provisional review](PROGRESS.md#phase-1-provisional-review).
+The 60-case evaluation set contains 40 development cases and a visible 20-case holdout. Labels were accessible during implementation. Both question strategies matched 40/40 development target dispositions. The held-out evaluator matched 20/20. These are synthetic outcomes. Fixed-order policy-dependent questioning asked 459 questions and adaptive ordering asked 461. See [per-case burden and policy change effort](PHASE2_REVIEW.md). The seven referrals requiring human verification are itemized in [provisional review](PROGRESS.md#phase-1-provisional-review).
 
 ## Gemini smoke test
 
@@ -21,17 +21,17 @@ Observed here: 18 planned messages, 0 upstream requests, and $0 API expenditure.
 
 ## OpenAI
 
-The Responses adapter retains strict Structured Outputs and mocked schema, error, refusal and timeout coverage. Runtime configuration selects only the verified-free-tier Gemini path or keyless mode. Live OpenAI compatibility and comparative performance are pending. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+The Responses adapter retains strict Structured Outputs and mocked schema, error, refusal and timeout coverage. Both adapters call provider HTTP endpoints through `httpx`. The environment-based factory intentionally selects only the verified-free-tier Gemini path or keyless mode. Setting OpenAI environment variables does not enable the OpenAI adapter. Live OpenAI compatibility and comparative performance are pending. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
 
 ## Phase 4 comparison
 
-The original 60 cases and labels are unchanged. The split contains 40 development cases and 20 cases in a visible holdout. The separate [independent evaluation protocol](INDEPENDENT_EVALUATION.md) targets approximately 24 concealed cases and requires independent reviewers and label custody. There are no independent results yet.
+The original 60 cases and labels are unchanged. The split contains 40 development cases and 20 cases in a visible holdout. The separate [independent evaluation protocol](INDEPENDENT_EVALUATION.md) targets approximately 24 concealed cases and requires independent reviewers and label custody. The release ZIP reviewer reproduced the three visible-set comparisons. The concealed evaluation is still pending.
 
-All measured arms used the same pinned policy information in offline preview, date, available facts, and scripted response oracle. Each case's correctness refers to its target program. Prompt counts cover the full policy catalog. Corrections were zero by fixture design. No inference or network calls were made by any measured arm.
+The baseline uses a fixed fact order with the same policy dependency machinery, skip logic and stopping rule as the adaptive selector. The comparison measures ordering within that shared implementation. All measured arms used the same pinned policy information in offline preview, date, available facts, and scripted response oracle. Each case's correctness refers to its target program. Prompt counts cover the full policy catalog. Corrections were zero by fixture design. No inference or network calls were made by any measured arm.
 
 | Arm | Exact target dispositions | Definitive coverage | Correct abstentions | Prompts | Sensitive prompts | Skips | Offline P50 / P95 ms |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Static skip logic | 60/60 | 50/60 | 10/10 | 668 | 262 | 3 | 1.511 / 1.689 |
+| Fixed-order policy-dependent questioning | 60/60 | 50/60 | 10/10 | 668 | 262 | 3 | 1.511 / 1.689 |
 | Adaptive structured (current) | 60/60 | 50/60 | 10/10 | 670 | 264 | 5 | 1.516 / 1.796 |
 | Categorical-first (offline only) | 60/60 | 50/60 | 10/10 | 668 | 262 | 3 | 1.624 / 3.288 |
 | LLM-only research comparator | 0 run | — | — | — | — | — | — |
@@ -59,8 +59,8 @@ The measured work was the number of file and rule edits, with no human time stud
 From `backend`:
 
 ```powershell
-python -B -m policy.comparative_eval
-python -B -m policy.maintenance_experiment
+python -B -m policy.comparative_eval --output comparison-review.json
+python -B -c "from policy.maintenance_experiment import run; print(run())"
 python -B -m policy.benchmark --split held-out
 python -B -m ai.live_smoke
 python -B -m ai.live_smoke --live
@@ -70,6 +70,6 @@ The fictional extraction fixture check passed with 18 messages. The live command
 
 ## Release review
 
-Recounted the preserved per-case outputs for all three strategies. Each matched 60/60 frozen labels, produced 50/60 definitive outcomes, and correctly abstained on 10/10 cases with non-definitive labels. The false-positive and false-negative denominators were 18 negative and 32 positive labels, with zero in either error category. The 40 development and 20 visible holdout cases came from the same frozen dataset. Static skip logic used 668 prompts and 262 sensitive prompts, adaptive used 670 and 264, and categorical-first used 668 and 262. Adaptive questioning did not outperform static skip logic. Neither approach demonstrated a maintenance advantage across the tested threshold, conditional requirement and synthetic program edits. Categorical-first eliminated two extra prompts on LA-048 and LA-049 in this experiment. Its general performance remains unmeasured.
+Recounted the preserved per-case outputs for all three strategies. Each matched 60/60 frozen labels, produced 50/60 definitive outcomes, and correctly abstained on 10/10 cases with non-definitive labels. The false-positive and false-negative denominators were 18 negative and 32 positive labels, with zero in either error category. The 40 development and 20 visible holdout cases came from the same frozen dataset. Fixed-order policy-dependent questioning used 668 prompts and 262 sensitive prompts, adaptive used 670 and 264, and categorical-first used 668 and 262. Adaptive questioning did not outperform fixed-order policy-dependent questioning. Neither approach demonstrated a maintenance advantage across the tested threshold, conditional requirement and synthetic program edits. Categorical-first eliminated two extra prompts on LA-048 and LA-049 in this experiment. Its general performance remains unmeasured.
 
 The independent 24-case concealed benchmark requires a custodian and an independently labeled packet. The release harness was tested with visible fixtures. Live provider outcomes, human policy verification and usability results remain pending. See [External validation](EXTERNAL_VALIDATION.md).

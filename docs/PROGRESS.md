@@ -44,7 +44,7 @@ The migration check, 21 backend tests, frontend production build and both Phase 
 
 ## Phase 2 review gate
 
-- **2A:** Implemented YAML dependencies, adaptive and static skip-logic selectors, deterministic reasons, and policy change tests. Both strategies matched 40/40 frozen development dispositions. Static asked 459 questions and adaptive asked 461.
+- **2A:** Implemented YAML dependencies, adaptive and fixed-order policy-dependent selectors, deterministic reasons, and policy change tests. Both strategies matched 40/40 frozen development dispositions. Static asked 459 questions and adaptive asked 461.
 - **2B:** Connected the React conversation to PostgreSQL with three fictional households, separate providers, confirmation, correction, skips, same-tab recovery, expiration, and outcome/source display. Kept the Phase 0 fallback and its regression routes. The first browser run exposed a SQLAlchemy skip-event result handling error. Corrected it and adjusted the browser tests for adaptive order and the explicit input label.
 - **2C:** Added OpenAI and Gemini structured proposal adapters and disabled-by-default keyless mode. Mocked tests verified strict fact allowlisting, refusals, retries, timeouts, quota concurrency, non-overwrite and explicit confirmation. Live provider compatibility remains unverified.
 - **Final checks:** Alembic migration and schema comparison, 30 backend tests, six Edge browser tests, Vite build, pip dependency check, and held-out comparison of 20/20 passed. Hosted CI has not been run. Phase 1 was committed locally as `f2cc150`; Phase 2 remains in the working tree. Nothing was pushed or deployed.
@@ -80,7 +80,7 @@ Final local Phase 4 verification passed with 37 backend tests, Alembic schema co
 
 ### Phase 4 provisional review
 
-Recomputed the recorded case, question, definitive decision and abstention denominators directly from the traces. The static and current adaptive arms both matched 60/60 target references. Static used 668 prompts compared with adaptive's 670. Adaptive did not outperform static skip logic on the measured outcomes. Neither strategy showed a maintenance advantage on the tested changes, since both derive skip behavior from shared YAML and reused known facts. The categorical-first variant remains an offline experiment, with no evidence of general superiority. All original raw outputs and the frozen 60-case inputs remain unchanged.
+Recomputed the recorded case, question, definitive decision and abstention denominators directly from the traces. The static and current adaptive arms both matched 60/60 target references. Static used 668 prompts compared with adaptive's 670. Adaptive did not outperform fixed-order policy-dependent questioning on the measured outcomes. Neither strategy showed a maintenance advantage on the tested changes, since both derive skip behavior from shared YAML and reused known facts. The categorical-first variant remains an offline experiment, with no evidence of general superiority. All original raw outputs and the frozen 60-case inputs remain unchanged.
 
 ## Final Phase 4 release validation
 
@@ -89,3 +89,7 @@ The Phase 4 implementation is recorded in local commit `4788ffd`. Final checks p
 ## Feature-freeze release candidate
 
 Rebuilt both runtime images after reviewing supported alternatives and patching OS packages. The final API and frontend have zero high or critical Trivy OS-package rows. The full-chain gate continues to flag build and local database findings and the unpatched ancestors. Repeated the previous baseline of 40 backend and PostgreSQL tests and 11 Edge browser tests. Build, schema, axe, public-mode probes, dependency and credential scanning, and scoped log checks passed. Gemini fixture validation exercised 18 fictional examples offline with zero upstream requests. The reviewer ZIP is created from the local remediation commit. Live extraction, independent evaluation, human policy review, usability, hosted CI and release approval remain pending.
+
+## Independent review correction
+
+Reproduced the restart retention gap against PostgreSQL and fixed the idle sweep. All 41 backend tests and 11 Edge Playwright tests passed. The keyboard and axe tests exercised the pinned policy version disclosure at three viewport sizes. The production build, public release probes, scoped log checks and credential scan passed. The in-memory benchmark replay matched all 60 references per arm and preserved prompt counts of 668, 670 and 668. All stored inputs and raw results are unchanged. The hosted reverse-proxy, rate-limit and image-chain gates remain open.

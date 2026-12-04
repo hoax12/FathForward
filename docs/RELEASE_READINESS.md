@@ -22,7 +22,7 @@ Manual screen-reader checks and hosted CI are pending. See [Security](SECURITY.m
 
 ## Experimental findings
 
-On the visible frozen dataset, static, adaptive and categorical-first each matched 60/60 reference dispositions. They asked 668, 670 and 668 questions respectively. Adaptive questioning did not outperform static skip logic, and the tested policy edits demonstrated no maintenance advantage for either approach. Categorical-first saved two prompts relative to the original adaptive order in two cases. General superiority and accuracy against independent or real households remain unestablished. [Evaluation](EVALUATION.md)
+On the visible frozen dataset, fixed-order policy-dependent, adaptive and categorical-first each matched 60/60 reference dispositions. They asked 668, 670 and 668 questions respectively. Fixed-order and adaptive prompting share the policy dependency machinery. Adaptive questioning did not outperform fixed-order policy-dependent questioning, and the tested policy edits demonstrated no maintenance advantage for either approach. Categorical-first saved two prompts relative to the original adaptive order in two cases. General superiority and accuracy against independent or real households remain unestablished. [Evaluation](EVALUATION.md)
 
 Two isolated local runs completed 84/84 sessions each at 7.25–7.32 successful requests per second, with successful P95 latency of 223.7–240.9 ms. The standard public-mode runs completed 53/53 and 60/60 created sessions. All 55 observed errors across 733 public requests were HTTP 429 responses. These numbers describe the six-user paced local workload. [Performance, commands and raw results](PERFORMANCE.md)
 
@@ -59,7 +59,7 @@ The scan review lists each high or critical runtime advisory, package, installed
 
 ### Provider and external review
 
-Both extraction adapters are implemented and mock-tested. Gemini is the intended live provider. The smoke command validated all 18 fictional fixtures offline. With provider calls disabled, its live entry point exited 2 with zero upstream attempts. Credentials and free-tier confirmation were absent. Live Gemini and OpenAI results and extraction quality evaluation are pending. Public mode is keyless, with mocked examples labeled and free text disabled. API and infrastructure expenditure was $0.
+Both extraction adapters are implemented and mock-tested and use direct HTTP through `httpx`. The environment-based provider factory intentionally leaves OpenAI disabled and permits only explicitly configured free-tier Gemini or keyless mode. The smoke command validated all 18 fictional fixtures offline. With provider calls disabled, its live entry point exited 2 with zero upstream attempts. Credentials and free-tier confirmation were absent. Live Gemini and OpenAI results and extraction quality evaluation are pending. Public mode is keyless, with mocked examples labeled and free text disabled. API and infrastructure expenditure was $0.
 
 Seven cases still need human policy review. The independent 24-case concealed evaluation, 5–8 usability sessions and manual screen-reader checks await external participants. The 60-case visible benchmark and original raw outputs are unchanged. [External validation](EXTERNAL_VALIDATION.md)
 
@@ -85,3 +85,7 @@ The archive includes the source, tests, policies, migrations, benchmark inputs a
 ### Candidate performance
 
 Two isolated runs completed 84/84 sessions each at 7.26–7.40 successful requests/s. Public mode showed a local latency regression, with P95 rising from 222.4–341.1 ms in the earlier runs to 366.2–444.3 ms. All 66 public errors were HTTP 429 responses across 678 requests. All created sessions completed, and neither mode returned an unexpected response. The repeated workload does not isolate the cause. [Performance](PERFORMANCE.md)
+
+### Independent review corrections
+
+The ZIP reviewer reproduced the three visible-set comparisons and reported 26 available backend tests. The local PostgreSQL run includes a separate restart regression. It reproduced the idle sweep defect before the fix and verified physical deletion of the expired session and dependent rows after the fix. Result cards now expose the pinned policy version through keyboard-operable details. The image scan evidence above refers to the original tested image IDs. The full-chain gate and hosted reverse-proxy checks remain release requirements.

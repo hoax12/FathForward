@@ -160,7 +160,7 @@ These results measure agreement with source-derived synthetic labels. They provi
 
 ## Phase 2A question-selection verification
 
-Ran `python -B -m policy.question_benchmark` from `backend` over the 40 development scenarios. The static skip-logic order asked 459 questions (11.475 per scenario, 3 skipped). The adaptive strategy asked 461 (11.525 per scenario, 5 skipped). Both reproduced all 40 frozen dispositions. This comparison counted simulated prompts across the catalog using supplied or missing fixture answers. It measured neither actual users nor elapsed completion time. The adaptive ordering did not reduce question count in this benchmark. Unit tests exercised YAML threshold edits, a conditional requirement and an overlapping synthetic program without selector changes.
+Ran `python -B -m policy.question_benchmark` from `backend` over the 40 development scenarios. The fixed-order policy-dependent baseline, with shared dependency and skip logic, asked 459 questions (11.475 per scenario, 3 skipped). The adaptive strategy asked 461 (11.525 per scenario, 5 skipped). Both reproduced all 40 frozen dispositions. This comparison counted simulated prompts across the catalog using supplied or missing fixture answers. It measured neither actual users nor elapsed completion time. The adaptive ordering did not reduce question count in this benchmark. Unit tests exercised YAML threshold edits, a conditional requirement and an overlapping synthetic program without selector changes.
 
 ## Phase 2B and 2C verification
 

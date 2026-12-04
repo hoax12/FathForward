@@ -52,3 +52,7 @@ Treat package and container OS advisory checks as distinct release gates. The op
 Keep the existing application and deployment shape. Use the digest-pinned Python 3.12 Alpine runtime with binary wheels and stable-branch security updates. Refresh the pinned Node 22 build stage. Patch the stable unprivileged Nginx package, remove unused dynamic modules, and preserve the original proxy configuration. The repository pins the base digests. Alpine security indexes may advance, so final image IDs and scan evidence identify the tested builds.
 
 Prepare the reviewer ZIP from the local remediation commit using Git archive. Exclude the historical screenshot and generated legacy embedding array. Include the project instructions, design plan, benchmark data and raw results. Scan the archive as a separate deliverable.
+
+## Independent review corrections
+
+Compare fixed-order and adaptive ranking within one shared policy-dependent question selector. Preserve the raw strategy identifiers and results. Display the pinned version via native result-card details. Sweep expired PostgreSQL rows throughout the running application lifespan, independent of new sessions. The provider factory continues to allow only gated Gemini or keyless operation. Both adapters use direct HTTP through `httpx`.

@@ -63,3 +63,9 @@ The API moved to supported Alpine Python 3.12 and applied stable-branch updates.
 The full-chain gate still exits nonzero. Its scope includes the unpatched base inputs and local PostgreSQL. Node's build-only critical `CVE-2023-45853` in `zlib1g` and the local database's critical `CVE-2026-6653` in `libxml2` have no scanner-listed fixes for the installed versions. The raw base scan records fixable findings for other packages. Treat Node as a build-chain review item and PostgreSQL as a local database risk. Confirm managed PostgreSQL patching during hosted review. The Nginx ancestor findings have vendor fixes reflected in the final image. The hosted bundle uses the API image and a managed database. All rows remain visible, and the full-chain gate still requires remediation or an authorized scope review.
 
 The rebuilt release again passed public and keyless privacy probes. The npm and pinned Python advisory scans reported zero known findings, and the scoped credential check found no matching patterns. Manual assistive technology and hosted edge validation remain pending.
+
+## Retention and hosted edge checks
+
+PostgreSQL retention sweeps at startup and every 60 seconds with no request traffic. Expired sessions become inaccessible immediately and their owned rows are physically removed by the next successful sweep. Downtime, suspension or database unavailability can delay physical deletion. A failed sweep logs a generic error and retries at the next interval.
+
+The actual reverse proxy, client identity handling and rate limits remain release gates independently of the final-runtime scan. Both final runtime images and the separate build and local database findings remain documented above.

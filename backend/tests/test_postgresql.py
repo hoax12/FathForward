@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
+from threading import Event
+from time import monotonic, sleep
 import unittest
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -105,6 +107,59 @@ class PostgreSQLTests(unittest.TestCase):
             service.purge_expired(db)
             self.assertIsNone(db.get(HouseholdSession, session_id))
         self.assertEqual(self.count(FactRevision, session_id), 0)
+
+    def test_restart_purges_session_that_expires_without_new_traffic(self):
+        url = os.environ["TEST_DATABASE_URL"]
+        first_app = FastAPI()
+        first_app.include_router(build_router(url, frozenset()))
+        with TestClient(first_app) as client:
+            created = client.post("/api/v1/sessions", json={"synthetic": True})
+            self.assertEqual(created.status_code, 201)
+            session_id = UUID(created.json()["session_id"])
+            headers = {"Authorization": f"Bearer {created.json()['owner_token']}",
+                       "Idempotency-Key": str(uuid4())}
+            response = client.patch(f"/api/v1/sessions/{session_id}/facts", headers=headers, json={
+                "expected_revision": 0, "facts": {"county": "Los Angeles"},
+            })
+            self.assertEqual(response.status_code, 200)
+
+        def remove_fixture():
+            with Session(self.engine) as db, db.begin():
+                row = db.get(HouseholdSession, session_id)
+                if row:
+                    db.delete(row)
+
+        self.addCleanup(remove_fixture)
+        initial_sweep = Event()
+        purge = service.purge_expired
+
+        def observe_purge(db):
+            result = purge(db)
+            initial_sweep.set()
+            return result
+
+        restarted_app = FastAPI()
+        with patch("storage.api.RETENTION_INTERVAL_SECONDS", 0.05):
+            restarted_app.include_router(build_router(url, frozenset()))
+            with patch.object(service, "purge_expired", side_effect=observe_purge), TestClient(restarted_app):
+                self.assertTrue(initial_sweep.wait(timeout=3))
+                self.assertEqual(self.count(FactRevision, session_id), 1)
+                with Session(self.engine) as db, db.begin():
+                    db.execute(update(HouseholdSession).where(HouseholdSession.id == session_id).values(
+                        expires_at=service.utc_now() - timedelta(seconds=1),
+                    ))
+
+                deadline = monotonic() + 3
+                while monotonic() < deadline:
+                    with Session(self.engine) as db:
+                        if db.get(HouseholdSession, session_id) is None:
+                            break
+                    sleep(0.02)
+                with Session(self.engine) as db:
+                    self.assertIsNone(db.get(HouseholdSession, session_id))
+                for model in (Fact, FactRevision, Mutation, SessionPolicy):
+                    self.assertEqual(self.count(model, session_id), 0)
+
 
     def test_screen_replay_rechecks_policy_date_and_cannot_request_preview(self):
         before_midnight = datetime(2026, 12, 4, 7, 59, tzinfo=timezone.utc)

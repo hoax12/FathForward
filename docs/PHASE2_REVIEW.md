@@ -2,6 +2,8 @@
 
 40 frozen development cases. The visible holdout was accessible during implementation. A sensitive prompt is marked avoidable in hindsight if it was unanswered or removing only its answer preserves all final catalog dispositions. This does not prove the answer was avoidable before it was asked. Counts for different facts can overlap.
 
+The static label is shorthand for fixed-order policy-dependent questioning. Both strategies share the policy dependency machinery, skip logic and stopping rule.
+
 | Case | Static | Adaptive | Static sensitive prompts | Adaptive sensitive prompts | Static avoidable in hindsight | Adaptive avoidable in hindsight |
 |---|---:|---:|---:|---:|---|---|
 | LA-001 | 12 | 12 | 5 | 5 | care_benefit | care_benefit |

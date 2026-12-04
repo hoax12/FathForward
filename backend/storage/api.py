@@ -1,7 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import logging
-from time import monotonic
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -18,6 +17,7 @@ from storage.demo import PERSONAS, PUBLIC_NUMERIC_CHOICES
 from ai.proposals import Extractor
 
 logger = logging.getLogger(__name__)
+RETENTION_INTERVAL_SECONDS = 60
 Authorization = Annotated[str | None, Header()]
 Idempotency = Annotated[UUID, Header(alias="Idempotency-Key")]
 
@@ -56,7 +56,6 @@ def build_router(database_url: str, approved_digests: frozenset[str],
         approved_digests = frozenset()
     engine = create_engine(database_url, pool_pre_ping=True, hide_parameters=True)
     open_transaction = sessionmaker(engine).begin
-    cleanup_until = monotonic() + 60
 
     def transaction(action):
         try:
@@ -76,12 +75,11 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
     async def retention_loop():
         while True:
-            if monotonic() <= cleanup_until:
-                try:
-                    await asyncio.to_thread(cleanup)
-                except SQLAlchemyError:
-                    logger.error("Session retention cleanup failed")
-            await asyncio.sleep(60)
+            try:
+                await asyncio.to_thread(cleanup)
+            except SQLAlchemyError:
+                logger.error("Session retention cleanup failed")
+            await asyncio.sleep(RETENTION_INTERVAL_SECONDS)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -98,14 +96,11 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
     @router.post("", status_code=201)
     def create(request: SyntheticSession):
-        nonlocal cleanup_until
         if public_demo and request.persona is None:
             raise HTTPException(status_code=422, detail="Choose a fictional household.")
-        created = transaction(lambda db: service.create_session(
+        return transaction(lambda db: service.create_session(
             db, demo=request.demo or public_demo, initial_facts=PERSONAS.get(request.persona),
         ))
-        cleanup_until = max(cleanup_until, monotonic() + service.SESSION_TTL.total_seconds() + 60)
-        return created
 
     @router.get("/{session_id}")
     def snapshot(session_id: UUID, authorization: Authorization = None):

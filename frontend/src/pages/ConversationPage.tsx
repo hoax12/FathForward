@@ -237,6 +237,12 @@ export default function ConversationPage({ extractionEnabled, publicDemo }: { ex
                       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
                         {result.explanations.map((reason, index) => <li key={index}>{reason}</li>)}
                       </ul>
+                      <details className="mt-3 text-sm text-slate-700">
+                        <summary className="cursor-pointer break-words font-medium text-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                          Policy details for {result.title}
+                        </summary>
+                        <p className="mt-2 break-words">Policy version: {result.version}</p>
+                      </details>
                       {result.sources.map((source, index) => <a key={source} href={source} className="mt-2 block break-all text-sm text-indigo-800 underline">Official source {index + 1} for {result.title}</a>)}
                     </article>
                   ))}
