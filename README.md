@@ -2,6 +2,18 @@
 
 Utility assistance rules vary by provider and household circumstances. PathForward helps a reviewer explore preliminary screening and referral options through a fictional Los Angeles County demo. Utility providers determine real eligibility.
 
+## Watch the demo
+
+[Watch the 75-second browser demo](docs/demo/pathforward-demo.webm) · [Narration script](docs/demo/NARRATION.md) · [Reviewer walkthrough](docs/REVIEWER_DEMO.md)
+
+The recording follows Alex through adaptive questions, an income correction, a skipped question, and preliminary results with official referral links and pinned policy versions. It ends with the mock extraction panel. Hosted demo URL pending release approval and deployment. The [local demo](http://127.0.0.1:18082) is available after the quickstart below.
+
+| Desktop screening results | Mobile adaptive question |
+|---|---|
+| <img src="docs/demo/desktop-results.png" alt="Desktop screening results showing the fictional electricity outcome and expanded policy version" width="640"> | <img src="docs/demo/mobile-adaptive.png" alt="Mobile screening question with confirm and skip controls and the household's provider answers" width="230"> |
+
+[Desktop landing](docs/demo/desktop-landing.png) · [Desktop adaptive question](docs/demo/desktop-adaptive.png) · [Mobile landing](docs/demo/mobile-landing.png) · [Mocked examples](docs/demo/desktop-mocked.png)
+
 ## Try the local demo
 
 Create the ignored local database password file with the [PostgreSQL setup](docs/PHASE1.md). With Docker running, start the loopback release from the repository root:
