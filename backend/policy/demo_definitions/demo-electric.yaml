@@ -1,0 +1,11 @@
+program: demo-electric
+version: synthetic.1
+title: Fictional electricity credit
+mode: synthetic
+sources: []
+provider: {op: eq, fact: electricity_provider, value: sce, label: Fictional profile has selected SCE electricity}
+eligibility:
+  op: all
+  rules:
+    - {op: eq, fact: primary_residence, value: true, label: Example primary residence condition}
+    - {op: income_at_most, limits: [30000, 42000, 53000], additional: 9000, label: Fictional income rule}

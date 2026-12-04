@@ -12,12 +12,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from policy.engine import Facts, Policy, load_policy, screen
+from policy.questions import select_question
 from storage.models import (
     Fact, FactRevision, HouseholdSession, Mutation, PolicyVersion, QuestionEvent,
     ScreeningDecision, SessionPolicy,
 )
 
 DEFINITIONS = Path(__file__).resolve().parents[1] / "policy" / "definitions"
+DEMO_DEFINITIONS = DEFINITIONS.with_name("demo_definitions")
 SESSION_TTL = timedelta(minutes=15)
 LOS_ANGELES = ZoneInfo("America/Los_Angeles")
 
@@ -38,12 +40,15 @@ def digest(value) -> str:
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def create_session(db: Session) -> dict:
+def create_session(db: Session, demo: bool = False) -> dict:
     token = token_urlsafe(32)
     session = HouseholdSession(token_hash=digest(token), expires_at=utc_now() + SESSION_TTL)
     db.add(session)
     db.flush()
-    for path in sorted(DEFINITIONS.glob("*.yaml")):
+    paths = list(DEFINITIONS.glob("*.yaml"))
+    if demo:
+        paths.extend(DEMO_DEFINITIONS.glob("*.yaml"))
+    for path in sorted(paths):
         policy = load_policy(path)
         definition = policy.model_dump(mode="json")
         fingerprint = digest(definition)
@@ -116,9 +121,30 @@ def session_snapshot(db: Session, session: HouseholdSession) -> dict:
         "revision": session.revision,
         "expires_at": session.expires_at.isoformat(),
         "facts": session_facts(db, session),
+        "skipped": sorted(skipped_facts(db, session)),
         "policies": [{"program": version.program, "version": version.version, "digest": version.digest}
                      for version in pinned_versions(db, session)],
     }
+
+
+def skipped_facts(db: Session, session: HouseholdSession) -> set[str]:
+    events = db.execute(select(QuestionEvent.fact, QuestionEvent.event).where(
+        QuestionEvent.session_id == session.id, QuestionEvent.event.in_(("skipped", "answered")),
+    ).order_by(QuestionEvent.occurred_at, QuestionEvent.id))
+    return {fact for fact, event in dict(events.all()).items() if event == "skipped"}
+
+
+def next_question(db: Session, session: HouseholdSession, approved_digests: frozenset[str],
+                  strategy: str) -> dict:
+    versions = pinned_versions(db, session)
+    policies = [Policy.model_validate(version.definition) for version in versions]
+    approved = frozenset((version.program, version.version) for version in versions
+                         if version.digest in approved_digests and digest(version.definition) == version.digest)
+    question = select_question(
+        policies, Facts.model_validate(session_facts(db, session)), skipped_facts(db, session),
+        utc_now().astimezone(LOS_ANGELES).date(), strategy=strategy, approved=approved,
+    )
+    return {"revision": session.revision, "question": question}
 
 
 def screen_context(db: Session, session: HouseholdSession, approved_digests: frozenset[str],
@@ -143,7 +169,8 @@ def record_screen(db: Session, session: HouseholdSession, approved_digests: froz
         outcome = {**outcome, "explanations": list(outcome["explanations"]), "sources": list(outcome["sources"])}
         db.add(ScreeningDecision(session_id=session.id, policy_id=version.id, revision=session.revision,
                                  screened_at=screened_at, outcome=outcome))
-        decisions.append({"program": version.program, "version": version.version,
+        decisions.append({"program": version.program, "version": version.version, "title": policy.title,
+                          "data_kind": "synthetic" if policy.mode == "synthetic" else "provider",
                           "digest": version.digest, **outcome})
     return {"revision": session.revision, "decisions": decisions}
 

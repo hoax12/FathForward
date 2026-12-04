@@ -5,13 +5,15 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Response
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import create_engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
 from policy.engine import FactName, Facts
 from storage import service
+from ai.proposals import Extractor, MAX_CALLS_PER_SESSION
 
 logger = logging.getLogger(__name__)
 Authorization = Annotated[str | None, Header()]
@@ -21,6 +23,7 @@ Idempotency = Annotated[UUID, Header(alias="Idempotency-Key")]
 class SyntheticSession(BaseModel):
     model_config = ConfigDict(extra="forbid")
     synthetic: Literal[True]
+    demo: bool = False
 
 
 class Revision(BaseModel):
@@ -30,6 +33,7 @@ class Revision(BaseModel):
 
 class FactUpdate(Revision):
     facts: Facts
+    answered_question: FactName | None = None
 
 
 class QuestionUpdate(Revision):
@@ -37,7 +41,13 @@ class QuestionUpdate(Revision):
     event: Literal["shown", "answered", "skipped"]
 
 
-def build_router(database_url: str, approved_digests: frozenset[str]) -> APIRouter:
+class ExtractionRequest(Revision):
+    text: Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+def build_router(database_url: str, approved_digests: frozenset[str],
+                 extractor: Extractor | None = None) -> APIRouter:
+    extractor = extractor or Extractor()
     engine = create_engine(database_url, pool_pre_ping=True, hide_parameters=True)
     open_transaction = sessionmaker(engine).begin
 
@@ -80,12 +90,19 @@ def build_router(database_url: str, approved_digests: frozenset[str]) -> APIRout
 
     @router.post("", status_code=201)
     def create(request: SyntheticSession):
-        return transaction(service.create_session)
+        return transaction(lambda db: service.create_session(db, demo=request.demo))
 
     @router.get("/{session_id}")
     def snapshot(session_id: UUID, authorization: Authorization = None):
         return transaction(lambda db: service.session_snapshot(
             db, service.owned_session(db, session_id, authorization),
+        ))
+
+    @router.get("/{session_id}/next-question")
+    def next_prompt(session_id: UUID, strategy: Literal["adaptive", "static"] = "adaptive",
+                    authorization: Authorization = None):
+        return transaction(lambda db: service.next_question(
+            db, service.owned_session(db, session_id, authorization), approved_digests, strategy,
         ))
 
     def mutate(session_id, authorization, key, operation, revision, payload, action):
@@ -101,9 +118,20 @@ def build_router(database_url: str, approved_digests: frozenset[str]) -> APIRout
         changes = request.facts.model_dump(exclude_unset=True)
         if not changes:
             raise HTTPException(status_code=422, detail="Supply at least one fact.")
+        if request.answered_question and changes.get(request.answered_question) is None:
+            raise HTTPException(status_code=422, detail="The confirmed answer is missing.")
+
+        def apply(db, session):
+            result = service.update_facts(db, session, changes)
+            if request.answered_question:
+                service.log_question(db, session, request.answered_question, "answered")
+            return result
+
+        payload = changes if not request.answered_question else {
+            "facts": changes, "answered_question": request.answered_question,
+        }
         return mutate(session_id, authorization, idempotency_key, "facts",
-                      request.expected_revision, changes,
-                      lambda db, session: service.update_facts(db, session, changes))
+                      request.expected_revision, payload, apply)
 
     @router.post("/{session_id}/screen")
     def run_screen(session_id: UUID, request: Revision, idempotency_key: Idempotency,
@@ -125,6 +153,34 @@ def build_router(database_url: str, approved_digests: frozenset[str]) -> APIRout
         return mutate(session_id, authorization, idempotency_key, "question",
                       request.expected_revision, payload,
                       lambda db, session: service.log_question(db, session, **payload))
+
+    @router.post("/{session_id}/extract")
+    async def extract(session_id: UUID, request: ExtractionRequest, authorization: Authorization = None):
+        def current(db):
+            session = service.owned_session(db, session_id, authorization)
+            if session.revision != request.expected_revision:
+                raise service.Conflict("Session revision has changed.")
+            return session
+
+        if not extractor.enabled:
+            await run_in_threadpool(transaction, lambda db: current(db).id)
+            return {"status": "disabled", "proposals": {}}
+
+        def reserve_call(db):
+            session = current(db)
+            if session.extraction_calls >= MAX_CALLS_PER_SESSION:
+                return False
+            session.extraction_calls += 1
+            return True
+
+        async def reserve():
+            return await run_in_threadpool(transaction, reserve_call)
+
+        result = await extractor.extract(request.text, reserve)
+        facts = await run_in_threadpool(transaction, lambda db: service.session_facts(db, current(db)))
+        pending = {fact: value for fact, value in result.proposals.model_dump(exclude_none=True).items()
+                   if facts.get(fact) is None}
+        return {"status": result.status, "proposals": pending}
 
     @router.delete("/{session_id}", status_code=204)
     def remove(session_id: UUID, authorization: Authorization = None):

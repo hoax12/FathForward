@@ -11,7 +11,7 @@ BENCHMARK = ROOT / "benchmark" / "phase1-v1"
 DEFINITIONS = Path(__file__).resolve().parent / "definitions"
 
 
-def evaluate(split: str) -> tuple[int, list[str]]:
+def load_cases() -> tuple[list[dict], dict[str, dict]]:
     expected_files = {"scenarios.json", "labels.json"}
     manifest = {}
     for line in (BENCHMARK / "SHA256SUMS").read_text().splitlines():
@@ -31,6 +31,11 @@ def evaluate(split: str) -> tuple[int, list[str]]:
     labels = {row["id"]: row for row in data["labels.json"]}
     if len(cases) != len(labels) or {row["id"] for row in cases} != set(labels):
         raise ValueError("Benchmark scenarios and labels differ")
+    return cases, labels
+
+
+def evaluate(split: str) -> tuple[int, list[str]]:
+    cases, labels = load_cases()
     policies = {p.program: p for p in map(load_policy, DEFINITIONS.glob("*.yaml"))}
     total, failures = 0, []
     for case in cases:

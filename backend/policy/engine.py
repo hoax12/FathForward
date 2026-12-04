@@ -83,8 +83,8 @@ class Policy(RuleBase):
     program: Slug
     version: Slug
     title: str = Field(min_length=1, max_length=100)
-    mode: Literal["draft", "referral_only"]
-    sources: list[HttpUrl] = Field(min_length=1, max_length=8)
+    mode: Literal["draft", "referral_only", "synthetic"]
+    sources: list[HttpUrl] = Field(max_length=8)
     effective_from: date | None = None
     effective_through: date | None = None
     provider: Compare | None = None
@@ -93,6 +93,12 @@ class Policy(RuleBase):
 
     @model_validator(mode="after")
     def check_policy_shape(self):
+        if self.mode == "synthetic":
+            if (not self.program.startswith("demo-") or self.sources or self.eligibility is None
+                    or self.provider is None or self.effective_from or self.effective_through):
+                raise ValueError("Synthetic policies require demo IDs, explicit rules and no official sources")
+        elif not self.sources or self.program.startswith("demo-"):
+            raise ValueError("Provider policies require official sources and non-demo IDs")
         if any(url.scheme != "https" or url.username or url.password for url in self.sources):
             raise ValueError("Policy sources must be HTTPS URLs without credentials")
         if self.mode == "draft" and (
@@ -189,9 +195,9 @@ def screen(policy: Policy, facts: Facts, as_of: date, *, preview: bool = False,
 
     if policy.mode == "referral_only":
         return result("referral", "Contact the provider for this program.")
-    if not policy.effective_from <= as_of <= policy.effective_through:
+    if policy.mode == "draft" and not policy.effective_from <= as_of <= policy.effective_through:
         return result("referral", "No current policy version is pinned for this date.")
-    if not (preview or approved):
+    if policy.mode == "draft" and not (preview or approved):
         return result("referral", "This policy version is awaiting human approval.")
     if facts.county == "outside":
         return result("referral", "Outside the Los Angeles County screening scope.")
@@ -200,7 +206,11 @@ def screen(policy: Policy, facts: Facts, as_of: date, *, preview: bool = False,
     provider, reasons = check(policy.provider, facts)
     if provider != Truth.TRUE:
         return result(provider.value, *reasons)
-    if policy.referral_when and check(policy.referral_when, facts)[0] == Truth.TRUE:
-        return result("referral", "Ask the provider to review this account or income exception.")
+    if policy.referral_when:
+        referral, referral_reasons = check(policy.referral_when, facts)
+        if referral == Truth.TRUE:
+            return result("referral", "Ask the provider to review this account or income exception.")
+        if referral == Truth.UNKNOWN:
+            return result("unknown", *referral_reasons)
     truth, reasons = check(policy.eligibility, facts)
     return result(truth.value, *reasons)

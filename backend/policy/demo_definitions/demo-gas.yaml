@@ -1,0 +1,14 @@
+program: demo-gas
+version: synthetic.1
+title: Fictional gas credit
+mode: synthetic
+sources: []
+provider: {op: eq, fact: gas_provider, value: socalgas, label: Fictional profile has selected SoCalGas}
+eligibility:
+  op: all
+  rules:
+    - {op: eq, fact: primary_residence, value: true, label: Example primary residence condition}
+    - op: any
+      rules:
+        - {op: eq, fact: gas_account, value: active_direct_in_name, label: Example account condition}
+        - {op: income_at_most, limits: [25000, 35000, 45000], additional: 8000, label: Fictional alternative income rule}

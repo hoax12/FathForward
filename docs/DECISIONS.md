@@ -15,3 +15,10 @@
 - Use an allowlisted YAML interpreter with explicit operators and a bounded parser. Missing facts produce unknown. Referrals handle unapproved or stale versions, unsupported programs, and incomplete exceptions. Return the exact policy version and official source URLs alongside deterministic reasons.
 - Use PostgreSQL session-row locking, optimistic revisions and per-session mutation keys for atomic updates and retry handling. Session creation allocates a fresh ID. Hash owner tokens in storage, expire sessions after 15 minutes, and cascade deletion to all household records. Run physical expiry cleanup while the API is running.
 - Freeze benchmark cases and labels in separate files with a SHA-256 manifest before evaluator implementation. Keep the held-out split out of regular CI regression runs.
+
+## Phase 2 decisions
+
+- Derive questionnaire dependencies from pinned YAML rule trees. Keep prompts and sensitivity/burden metadata separate from eligibility rules. The static comparator uses fixed ordering with the same skip logic and stopping rule.
+- Keep the conversation keyless and synthetic by default. Give fictional program definitions a reserved ID namespace, omit official sources for those examples, and label outcomes as fictional. Continue to require an explicitly approved exact digest for provider drafts.
+- Prefer the conversation when PostgreSQL is configured. Keep the legacy wizard and result routes for installations without PostgreSQL and sessions already using the Phase 0 flow. Use owner-protected session state for recovery. Record structured answers and their question events in the same transaction.
+- Keep provider adapters behind a server opt-in and injectable transport. Separate extraction from confirmation and all screening operations. Reserve each provider attempt under the session row lock, release the lock before the call, and check the revision again before serving proposals. Store a count and confirmed structured facts rather than provider text.

@@ -157,3 +157,13 @@ See [policy evidence](POLICY_RESEARCH.md), [benchmark protocol](../benchmark/pha
 | Mounted FastAPI smoke probe with `DATABASE_URL` | The app served the Phase 0 health endpoint and completed Phase 1 creation, access checks, fact update, referral screening, and deletion without provider credentials. |
 
 These results measure agreement with source-derived synthetic labels. They provide no evidence of real-world eligibility accuracy, population coverage, enrollment outcomes or user performance. The held-out split is reserved but visible in the repository. A human has yet to review the drafts for activation. The API has no provider calls, ZIP-to-provider inference, or public policy approval mechanism. The FastAPI backend continues to serve the Phase 0 browser wizard, and the Phase 1 API is available separately for local synthetic use. Hosted CI remains unverified.
+
+## Phase 2A question-selection verification
+
+Ran `python -B -m policy.question_benchmark` from `backend` over the 40 development scenarios. The static skip-logic order asked 459 questions (11.475 per scenario, 3 skipped). The adaptive strategy asked 461 (11.525 per scenario, 5 skipped). Both reproduced all 40 frozen dispositions. This comparison counted simulated prompts across the catalog using supplied or missing fixture answers. It measured neither actual users nor elapsed completion time. The adaptive ordering did not reduce question count in this benchmark. Unit tests exercised YAML threshold edits, a conditional requirement and an overlapping synthetic program without selector changes.
+
+## Phase 2B and 2C verification
+
+With the existing local PostgreSQL volume, `python -B -m alembic upgrade head` applied `0002_extraction_quota` and `python -B -m alembic check` reported no model drift. With `TEST_DATABASE_URL` set, `python -B -m unittest discover -s tests -v` passed 30 tests. `python -B -m policy.benchmark --split held-out` still matched 20/20 dispositions. `pip check` reported no broken requirements.
+
+The Vite production build and all six `npm run test:smoke` tests passed using headless Edge. The browser suite covered two legacy flows and four conversation checks, including a mocked extraction response that did not change a fact until confirmation. Earlier failures included a SQLAlchemy skip lookup error and test locators that assumed a different adaptive order or matched multiple elements. The final run passed after correction. No live provider endpoints were called. The full command sequence and known limitations are in [Phase 2 local verification](PHASE2.md).

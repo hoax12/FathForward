@@ -1,6 +1,6 @@
 # Phase 1 local development
 
-The existing browser wizard remains a synthetic demonstration. Phase 1 adds a separate, keyless, developer-facing API for synthetic household screening. It is mounted only when `DATABASE_URL` is set. Use a dedicated disposable development database and fictional facts.
+The Phase 1 API provides keyless synthetic household screening and is mounted only when `DATABASE_URL` is set. The [Phase 2 conversation](PHASE2.md) uses this API when configured. Use a dedicated disposable development database and fictional facts.
 
 From the repository root in PowerShell with Docker Desktop running:
 

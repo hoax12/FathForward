@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function completeWizard(page: Page, county: string, needs: string[]) {
-  await page.goto('/')
+  await page.goto('/legacy')
   await page.getByLabel('ZIP Code').fill(county === 'Los Angeles' ? '90011' : '92612')
   await page.getByLabel('City').fill(county === 'Los Angeles' ? 'Los Angeles' : 'Irvine')
   await page.getByLabel('County').selectOption(county)

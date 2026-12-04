@@ -69,11 +69,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="PathForward Demo API", version="0.2.0", lifespan=lifespan)
 
+extraction_enabled = False
 if database_url := os.environ.get("DATABASE_URL"):
+    from ai.proposals import from_environment
     from storage.api import build_router
 
     approved_digests = frozenset(os.environ.get("PATHFORWARD_APPROVED_POLICY_DIGESTS", "").split())
-    app.include_router(build_router(database_url, approved_digests))
+    extractor = from_environment(os.environ)
+    extraction_enabled = extractor.enabled
+    app.include_router(build_router(database_url, approved_digests, extractor))
 
 
 @app.middleware("http")
@@ -117,7 +121,8 @@ def build_routing_result(session_id: str, profile: IntakeProfile, programs: list
 @app.get("/health")
 def health(request: Request) -> dict:
     return {"status": "ok", "graph_loaded": bool(request.app.state.programs),
-            "program_count": len(request.app.state.programs)}
+            "program_count": len(request.app.state.programs),
+            "conversation_enabled": bool(database_url), "extraction_enabled": extraction_enabled}
 
 
 @app.post("/api/intake", response_model=IntakeResponse)

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from uuid import UUID, uuid4
+import httpx
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -15,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from storage import service
+from ai.proposals import Extractor, OpenAIProvider
 from storage.api import build_router
 from storage.models import (
     Fact, FactRevision, HouseholdSession, Mutation, QuestionEvent, ScreeningDecision, SessionPolicy,
@@ -120,6 +122,47 @@ class PostgreSQLTests(unittest.TestCase):
                     "expected_revision": 0,
                 }).status_code, 409)
             self.assertEqual(self.client.delete(path, headers=owner).status_code, 204)
+
+    def test_extraction_is_owned_budgeted_and_non_mutating(self):
+        path, owner, session_id = self.create()
+        self.assertEqual(self.facts(path, owner, 0, {"electricity_provider": "ladwp"}).status_code, 200)
+        text = {"expected_revision": 1, "text": "Fictional case. Private test marker."}
+        disabled = self.client.post(path + "/extract", headers=owner, json=text)
+        self.assertEqual(disabled.json(), {"status": "disabled", "proposals": {}})
+        attempts = []
+
+        def mock(request):
+            attempts.append(request.url.host)
+            return httpx.Response(200, json={"status": "completed", "output": [
+                {"type": "message", "content": [{"type": "output_text", "text":
+                                                '{"electricity_provider":"sce","gas_provider":"socalgas"}'}]}
+            ]})
+
+        app = FastAPI()
+        extractor = Extractor(OpenAIProvider("mock-model", "test-key"), httpx.MockTransport(mock))
+        app.include_router(build_router(os.environ["TEST_DATABASE_URL"], frozenset(), extractor))
+        with TestClient(app) as client:
+            self.assertEqual(client.post(path + "/extract", json=text).status_code, 404)
+            self.assertEqual(client.post(path + "/extract", headers=owner, json={
+                **text, "expected_revision": 0,
+            }).status_code, 409)
+            self.assertEqual(attempts, [])
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                futures = [pool.submit(client.post, path + "/extract", headers=owner, json=text)
+                           for _ in range(4)]
+            payloads = [future.result().json() for future in futures]
+            self.assertCountEqual([payload["status"] for payload in payloads],
+                                  ["ready", "ready", "ready", "limited"])
+            for payload in payloads:
+                self.assertNotIn("Private test marker", str(payload))
+                self.assertNotIn("electricity_provider", payload["proposals"])
+                if payload["status"] == "ready":
+                    self.assertEqual(payload["proposals"], {"gas_provider": "socalgas"})
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(self.count(Fact, session_id), 1)
+        self.assertEqual(self.count(FactRevision, session_id), 1)
+        self.assertEqual(self.count(Mutation, session_id), 1)
+        self.assertEqual(self.client.get(path, headers=owner).json()["facts"], {"electricity_provider": "ladwp"})
 
     def test_concurrent_updates_and_atomic_rollback(self):
         path, owner, session_id = self.create()

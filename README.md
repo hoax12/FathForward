@@ -45,8 +45,12 @@ Playwright starts its own servers on ports 15173 and 18080. Set `PLAYWRIGHT_CHAN
 
 ## Provider experiments
 
-Phase 0 screening does not call a model. Legacy Gemini experiment modules are separate from the application entry point. Their optional dependencies are in `backend/requirements-gemini.txt` and model selection uses `GEMINI_MODEL`. Future work will evaluate OpenAI Structured Outputs as the primary conversational extractor and Gemini as a comparison provider.
+Screening is deterministic and keyless. The optional Phase 2 adapters use OpenAI Structured Outputs and Gemini to propose allowlisted facts for explicit confirmation. Provider calls are disabled by default. See [Phase 2 configuration](docs/PHASE2.md) for environment variables and the approval boundary.
 
 ## Phase 1 foundation
 
-The optional [local PostgreSQL setup](docs/PHASE1.md) adds a keyless structured API, policy version pinning, and a restricted deterministic evaluator. [Provider evidence](docs/POLICY_RESEARCH.md) documents the policy drafts and referral-only programs. The browser wizard continues to use the Phase 0 synthetic flow.
+The optional [local PostgreSQL setup](docs/PHASE1.md) adds a keyless structured API, policy version pinning, and a restricted deterministic evaluator. [Provider evidence](docs/POLICY_RESEARCH.md) documents the policy drafts and referral-only programs.
+
+## Phase 2 conversation
+
+With PostgreSQL configured, the browser starts the adaptive conversation. It offers three fictional households, separate utility providers, structured corrections, and preliminary results with explanations and sources. The original fixture wizard is deprecated at `/legacy` and remains the fallback for installations without PostgreSQL. See [verification and commands](docs/PHASE2.md).

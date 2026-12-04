@@ -41,3 +41,16 @@ Human verification cases from the frozen labels:
 | LA-060 | Held-out | Current SCE policy after the published table ends |
 
 The migration check, 21 backend tests, frontend production build and both Phase 0 browser tests passed.
+
+## Phase 2 review gate
+
+- **2A:** Implemented YAML dependencies, adaptive and static skip-logic selectors, deterministic reasons, and policy change tests. Both strategies matched 40/40 frozen development dispositions. Static asked 459 questions and adaptive asked 461.
+- **2B:** Connected the React conversation to PostgreSQL with three fictional households, separate providers, confirmation, correction, skips, same-tab recovery, expiration, and outcome/source display. Kept the Phase 0 fallback and its regression routes. The first browser run exposed a SQLAlchemy skip-event result handling error. Corrected it and adjusted the browser tests for adaptive order and the explicit input label.
+- **2C:** Added OpenAI and Gemini structured proposal adapters and disabled-by-default keyless mode. Mocked tests verified strict fact allowlisting, refusals, retries, timeouts, quota concurrency, non-overwrite and explicit confirmation. Live provider compatibility remains unverified.
+- **Final checks:** Alembic migration and schema comparison, 30 backend tests, six Edge browser tests, Vite build, pip dependency check, and held-out comparison of 20/20 passed. Hosted CI has not been run. Phase 1 was committed locally as `f2cc150`; Phase 2 remains in the working tree. Nothing was pushed or deployed.
+
+Awaiting Phase 2 review. No Phase 3 work has started.
+
+### Phase 2 provisional review
+
+The 461 versus 459 difference came from LA-048 and LA-049. Both extra adaptive prompts were unanswered household-size prompts on a branch later resolved by categorical assistance. See [per-scenario review](PHASE2_REVIEW.md) for sensitive prompt counts, policy edit effort, and transaction review. The 60-case evaluation set is frozen and has a visible holdout.
