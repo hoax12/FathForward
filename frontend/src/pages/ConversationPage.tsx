@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import ExtractionExamples from './ExtractionExamples'
 import * as api from '../lib/conversation'
 import { display, fields, personas } from './conversationFields'
 
@@ -259,6 +260,7 @@ export default function ConversationPage({ extractionEnabled, publicDemo }: { ex
             </aside>
           </div>
         )}
+        {publicDemo && <ExtractionExamples />}
         {!publicDemo && <a href="/legacy" className="mt-6 inline-block text-sm text-indigo-800 underline">Legacy fixture wizard</a>}
       </div>
     </main>

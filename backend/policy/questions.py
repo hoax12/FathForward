@@ -108,7 +108,14 @@ def select_question(policies: list[Policy], facts: Facts, skipped: set[str], as_
     if strategy == "static":
         chosen = min(open_decisions, key=ORDER.__getitem__)
     else:
-        chosen = min(open_decisions, key=lambda fact: (
+        candidates = set(open_decisions)
+        # Offline experiment only. Delay income facts only when every affected
+        # decision also has an open categorical route.
+        if strategy == "categorical_first" and "care_benefit" in open_decisions:
+            categorical = open_decisions["care_benefit"]
+            candidates -= {fact for fact in ("annual_income", "household_size")
+                           if fact in candidates and open_decisions[fact] <= categorical}
+        chosen = min(candidates, key=lambda fact: (
             -len(open_decisions[fact]), PROMPTS[fact].sensitivity, PROMPTS[fact].burden, ORDER[fact],
         ))
     affected = sorted(open_decisions[chosen])

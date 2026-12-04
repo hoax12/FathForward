@@ -1,0 +1,178 @@
+[
+  {
+    "variant": "baseline",
+    "strategy": "static",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "household_size",
+      "annual_income"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "true"
+    },
+    "observed": {
+      "demo-electric": "true"
+    }
+  },
+  {
+    "variant": "baseline",
+    "strategy": "adaptive",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "household_size",
+      "annual_income"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "true"
+    },
+    "observed": {
+      "demo-electric": "true"
+    }
+  },
+  {
+    "variant": "threshold",
+    "strategy": "static",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "household_size",
+      "annual_income"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "false"
+    },
+    "observed": {
+      "demo-electric": "false"
+    }
+  },
+  {
+    "variant": "threshold",
+    "strategy": "adaptive",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "household_size",
+      "annual_income"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "false"
+    },
+    "observed": {
+      "demo-electric": "false"
+    }
+  },
+  {
+    "variant": "conditional",
+    "strategy": "static",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "electric_meter"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "false"
+    },
+    "observed": {
+      "demo-electric": "false"
+    }
+  },
+  {
+    "variant": "conditional",
+    "strategy": "adaptive",
+    "files": [
+      "demo-electric.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "primary_residence",
+      "electric_meter"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "false"
+    },
+    "observed": {
+      "demo-electric": "false"
+    }
+  },
+  {
+    "variant": "overlap",
+    "strategy": "static",
+    "files": [
+      "demo-electric.yaml",
+      "demo-gas.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "gas_provider",
+      "gas_account",
+      "primary_residence",
+      "household_size",
+      "annual_income"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "true",
+      "demo-gas": "true"
+    },
+    "observed": {
+      "demo-electric": "true",
+      "demo-gas": "true"
+    }
+  },
+  {
+    "variant": "overlap",
+    "strategy": "adaptive",
+    "files": [
+      "demo-electric.yaml",
+      "demo-gas.yaml"
+    ],
+    "questions": [
+      "county",
+      "electricity_provider",
+      "gas_provider",
+      "primary_residence",
+      "household_size",
+      "annual_income",
+      "gas_account"
+    ],
+    "skipped": [],
+    "expected": {
+      "demo-electric": "true",
+      "demo-gas": "true"
+    },
+    "observed": {
+      "demo-electric": "true",
+      "demo-gas": "true"
+    }
+  }
+]

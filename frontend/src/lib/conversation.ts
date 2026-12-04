@@ -41,6 +41,16 @@ const path = (owner: Owner) => `${root}/${encodeURIComponent(owner.session_id)}`
 export const capabilities = () => request<{
   conversation_enabled?: boolean; extraction_enabled?: boolean; public_demo?: boolean
 }>('/health')
+
+export interface ExtractionExample {
+  id: string
+  title: string
+  message: string
+  proposals: Facts
+}
+
+export const extractionExamples = () =>
+  request<{ mode: 'mocked'; examples: ExtractionExample[] }>('/api/v1/demo/extraction-examples')
 export function remembered(): Owner | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null')

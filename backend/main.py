@@ -86,12 +86,17 @@ extraction_enabled = False
 if database_url := os.environ.get("DATABASE_URL"):
     from ai.proposals import from_environment
     from storage.api import build_router
+    from storage.demo import EXTRACTION_EXAMPLES
 
     approved_digests = (frozenset() if public_demo else
                         frozenset(os.environ.get("PATHFORWARD_APPROVED_POLICY_DIGESTS", "").split()))
     extractor = from_environment({} if public_demo else os.environ)
     extraction_enabled = extractor.enabled
     app.include_router(build_router(database_url, approved_digests, extractor, public_demo=public_demo))
+
+    @app.get("/api/v1/demo/extraction-examples")
+    def extraction_examples():
+        return {"mode": "mocked", "examples": EXTRACTION_EXAMPLES}
 
 
 @app.exception_handler(RequestValidationError)

@@ -28,6 +28,8 @@ def check(port: int):
     assert request("/ready") == (200, {"status": "ready"})
     _, health = request("/health")
     assert health["public_demo"] and not health["extraction_enabled"]
+    status, examples = request("/api/v1/demo/extraction-examples")
+    assert status == 200 and examples["mode"] == "mocked" and len(examples["examples"]) == 3
     assert request("/api/intake", "POST", {})[0] == 404
     assert request("/api/v1/sessions", "POST", {"synthetic": True})[0] == 422
     status, session = request("/api/v1/sessions", "POST", {"synthetic": True, "persona": "alex"})

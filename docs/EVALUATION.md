@@ -22,3 +22,48 @@ Observed here: 18 planned messages, 0 upstream requests, and $0 API expenditure.
 ## OpenAI
 
 The Responses adapter retains strict Structured Outputs and mocked schema, error, refusal and timeout coverage. Runtime configuration selects only the verified-free-tier Gemini path or keyless mode. Live OpenAI compatibility and comparative performance are pending. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) · [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)
+
+## Phase 4 comparison
+
+The original 60 cases and labels are unchanged. The split contains 40 development cases and 20 cases in a visible holdout. The separate [independent evaluation protocol](INDEPENDENT_EVALUATION.md) targets approximately 24 concealed cases and requires independent reviewers and label custody. There are no independent results yet.
+
+All measured arms used the same pinned policy information in offline preview, date, available facts, and scripted response oracle. Each case's correctness refers to its target program. Prompt counts cover the full policy catalog. Corrections were zero by fixture design. No inference or network calls were made by any measured arm.
+
+| Arm | Exact target dispositions | Definitive coverage | Correct abstentions | Prompts | Sensitive prompts | Skips | Offline P50 / P95 ms |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Static skip logic | 60/60 | 50/60 | 10/10 | 668 | 262 | 3 | 1.511 / 1.689 |
+| Adaptive structured (current) | 60/60 | 50/60 | 10/10 | 670 | 264 | 5 | 1.516 / 1.796 |
+| Categorical-first (offline only) | 60/60 | 50/60 | 10/10 | 668 | 262 | 3 | 1.624 / 3.288 |
+| LLM-only research comparator | 0 run | — | — | — | — | — | — |
+| Adaptive conversational + deterministic screening | 0 run | — | — | — | — | — | — |
+
+Each measured arm had 0 false positives among 18 expected negatives and 0 false negatives among 32 expected positives. All matched 40/40 development and 20/20 visible-holdout references. The seven human-verification referrals were matched separately (7/7); they are referrals, with eligibility unadjudicated. The other 53 cases matched 53/53. The offline durations are single-process measurements from loaded YAML, and exclude UI, network, model, and human response time.
+
+Per-scenario error analysis found no target disposition mismatches. LA-048 and LA-049 were the only cases with different question counts between current adaptive and categorical-first. The categorical-first experiment deferred household size and income only when all affected decisions also had an open categorical alternative. This avoided each unanswered household-size prompt once assistance was confirmed. The candidate matched static burden across the visible set. Generalization and the effect of asking a sensitive assistance question sooner remain open. The production selector is unchanged.
+
+### Policy maintenance exercise
+
+The experiment made isolated fictional YAML edits and replayed the same answers. The static comparator uses a fixed fact order with dependency-derived skip logic, so it has the same YAML workflow as the adaptive selector. Neither needed manual questionnaire or runtime edits with existing typed facts.
+
+| Change | Manual file and rule edits | Static / adaptive prompts |
+|---|---|---:|
+| Baseline | `demo-electric.yaml` as supplied | 5 / 5 |
+| Numerical threshold | One existing YAML file. New version and one two-person income threshold change from 42,000 to 41,000. | 5 / 5 |
+| Conditional requirement | One existing YAML file. New version and one additional meter criterion in the fictional eligibility group. | 4 / 4 |
+| Overlapping program | One additional YAML file, `demo-gas.yaml`, with a provider gate and eligibility branches. Several input facts overlap. | 7 / 7 |
+
+The measured work was the number of file and rule edits, with no human time study. Review source evidence, update the digest/version and regression cases, and obtain human approval for any real policy change. New fact types would also require registry, schema and UI changes. That was outside these variations.
+
+### Reproduction and live blocker
+
+From `backend`:
+
+```powershell
+python -B -m policy.comparative_eval
+python -B -m policy.maintenance_experiment
+python -B -m policy.benchmark --split held-out
+python -B -m ai.live_smoke
+python -B -m ai.live_smoke --live
+```
+
+The fictional extraction fixture check passed with 18 messages. The live command stopped before any outbound call because Gemini credentials and free-tier confirmation were absent. Both live comparison arms are unmeasured, and larger independently labeled extraction data remains pending. Quota and fallback results in the regression suite are mocked model coverage. API spend for this phase was $0. The [raw evidence index](../benchmark/phase4/README.md) links the case traces and container performance results.

@@ -67,3 +67,17 @@ See [security](SECURITY.md), [evaluation](EVALUATION.md), [deployment](DEPLOYMEN
 ### Phase 3 provisional review
 
 Reviewed the local diff, release permissions and public-mode privacy controls. Rechecked backend, PostgreSQL, browser, axe and local public release probes before preparing the Phase 3 commit. A base-image OS-layer review is an outstanding release gate. Gemini live validation, hosted CI and deployment, human policy verification, and participant research remain external pending work.
+
+## Phase 4 review gate
+
+Phase 3 local review was committed as `90fb2d2`. The independent evaluation protocol is ready, with reviewer and custodian availability pending. The unchanged 60-case visible evaluation matched all target reference dispositions with both structured strategies and the categorical-first experiment. The experiment removed the two adaptive prompts in LA-048 and LA-049 and stays offline.
+
+The 18-message Gemini fixture validated, but live Gemini and model comparison remain blocked by absent credentials and unconfirmed free-tier access. No upstream calls or charges occurred. Local k6 measurements, per-case comparison and YAML maintenance traces are recorded in [raw evidence](../benchmark/phase4/README.md). The [reviewer demo](REVIEWER_DEMO.md) combines fictional keyless screening and clearly mocked extraction examples.
+
+External blockers remain independent reviewers and custody, Gemini configuration, human policy verification, participant sessions and manual accessibility validation, and hosted release approval, CI and image scanning. No hosted resources were provisioned, no push was made, and no later implementation phase started.
+
+Final local Phase 4 verification passed with 37 backend tests, Alembic schema comparison, 11 Edge browser tests including axe and the mocked extraction pane, and a production build. Both loopback release URLs passed end-to-end API probes. The Phase 1 frozen benchmark files are unchanged. The local k6 baseline is documented in [performance results](PERFORMANCE.md). No performance optimization was applied.
+
+### Phase 4 provisional review
+
+Recomputed the recorded case, question, definitive decision and abstention denominators directly from the traces. The static and current adaptive arms both matched 60/60 target references. Static used 668 prompts compared with adaptive's 670. Adaptive did not outperform static skip logic on the measured outcomes. Neither strategy showed a maintenance advantage on the tested changes, since both derive skip behavior from shared YAML and reused known facts. The categorical-first variant remains an offline experiment, with no evidence of general superiority. All original raw outputs and the frozen 60-case inputs remain unchanged.

@@ -30,3 +30,11 @@
 - Use Gemini as the only eligible live extraction provider in this phase. Require explicit free-tier confirmation and the documented model before making calls. Preserve OpenAI Structured Outputs in the provider interface and mock tests. Retain keyless intake as the default.
 - Eliminate the React Router dependency by using native navigation for the three existing routes. Use axe and Playwright for repeatable regression checks. Reserve any conformance claim for manual assistive-technology testing and participant feedback.
 - Package one backend image that can serve the built frontend, and a separate Nginx frontend target for local verification. Keep PostgreSQL external to the app image. Pin build bases and dependencies, gate readiness on Alembic, and prefer a single-origin Render and Neon portfolio setup if deployment is approved.
+
+## Phase 4 decisions
+
+- Preserve the existing case and label hashes. Report its visible holdout as a visible reference split. Independent case generation, labels and custody remain outside the implementation workspace.
+- Keep categorical-first ordering an offline experiment until an independent comparison and privacy/usability review. The request API accepts only the established static and adaptive strategies.
+- Compare policy edits with isolated fictional YAML and deliberately reuse known facts. Record manual edits and observed dispositions rather than estimated maintenance time.
+- Keep the public extraction examples read-only and labeled mocked. The backend serves a preset catalog with no model call or session update. Live Gemini remains an explicitly confirmed free-tier development path.
+- Measure load with keyless loopback containers and the existing rate limits. Keep deliberate throttling visible in results. Make no performance tuning change on the strength of these short local runs.
