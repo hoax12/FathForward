@@ -44,3 +44,22 @@ python -B scripts/scan_release_images.py --output C:/pathforward-audit/new-image
 ## Final local log and ownership probes
 
 `python -B scripts/audit_release_logs.py` passed on the local public API, frontend proxy, PostgreSQL container and temporary keyless development service. The probe checked unique fictional intake markers, an actual ephemeral session token and the local database password for literal disclosure. It exercised public free-text restrictions, extra-field rejection, owner authorization, expiration and deletion. The PostgreSQL integration suite separately passed concurrency with atomic rollback, expiry purge, cascade deletion, extraction ownership and exact policy pinning. These probes cover exercised traffic in the local environment. Current npm and pinned Python dependency audits reported zero known findings, and `pip check` passed. Operating-system findings remain open as documented above.
+
+## Release-candidate rescan
+
+Both rebuilt runtime images had zero high or critical OS-package rows using the same Trivy advisory database snapshot as the baseline. This is a scoped result for the scanned Linux x86-64 image IDs. The OS scan covers package metadata and does not establish coverage of vendored libraries inside Python wheels or the host kernel. Lower-severity rows remain in the raw reports.
+
+| Image | Critical / high before | Critical / high after |
+|---|---:|---:|
+| Backend runtime | 2 / 92 | 0 / 0 |
+| Frontend runtime | 5 / 28 | 0 / 0 |
+| Node build base | 6 / 46 | 1 / 30 |
+| Python base | 2 / 92 | 0 / 23 |
+| Unpatched Nginx ancestor | 5 / 28 | 5 / 28 |
+| Local PostgreSQL | 1 / 73 | 1 / 73 |
+
+The API moved to supported Alpine Python 3.12 and applied stable-branch updates. Dependency installation used binary wheels. Debian slim Trixie had 54 high and zero critical rows without additional patching. The mainline Nginx candidate had 26 high and one critical row before patching. Keeping stable Nginx and applying vendor updates installed `nginx 1.30.8-r1` and `brotli-libs 1.2.1-r0`. Removing unused GeoIP, image-filter, njs and XSLT modules also removed unneeded parser packages. The original proxy configuration and unprivileged runtime user were retained. [Alpine support](https://alpinelinux.org/releases/) · [Base candidates](../benchmark/release-candidate/base-options/) · [Per-advisory runtime review](../benchmark/release-candidate/runtime-advisories.csv) · [Final raw scans](../benchmark/release-candidate/final-os/)
+
+The full-chain gate still exits nonzero. Its scope includes the unpatched base inputs and local PostgreSQL. Node's build-only critical `CVE-2023-45853` in `zlib1g` and the local database's critical `CVE-2026-6653` in `libxml2` have no scanner-listed fixes for the installed versions. The raw base scan records fixable findings for other packages. Treat Node as a build-chain review item and PostgreSQL as a local database risk. Confirm managed PostgreSQL patching during hosted review. The Nginx ancestor findings have vendor fixes reflected in the final image. The hosted bundle uses the API image and a managed database. All rows remain visible, and the full-chain gate still requires remediation or an authorized scope review.
+
+The rebuilt release again passed public and keyless privacy probes. The npm and pinned Python advisory scans reported zero known findings, and the scoped credential check found no matching patterns. Manual assistive technology and hosted edge validation remain pending.

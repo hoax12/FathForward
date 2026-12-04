@@ -1,0 +1,1482 @@
+{
+  "mode": "isolated",
+  "loader_image": "grafana/k6:1.5.0@sha256:2072ea9eafa596532d9aee0cc0e0a50cfb0e7fb703981a46179af5f4f22c5ea4",
+  "host": "6 vCPUs; 8328540160 bytes; x86_64; Docker Desktop",
+  "api_image_id": "sha256:37a2d22c457dc401ad0fa4e92d7073fa186ee91bb0c88b7d62eaedbf833499c8",
+  "db_image_id": "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+  "postgres_version": "postgres (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1)",
+  "runs": [
+    {
+      "project": "pathforward-capacity",
+      "peer_requests_per_minute": 600,
+      "virtual_users": 6,
+      "configured_duration_s": 65,
+      "pace_s": 4.5,
+      "samples": [
+        {
+          "elapsed_s": 1.41,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "69.59%",
+              "MemUsage": "63.82MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "12.54%",
+              "MemUsage": "86.29MiB / 7.757GiB",
+              "MemPerc": "1.09%",
+              "PIDs": "12"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 6,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 5.5,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.18%",
+              "MemUsage": "63.38MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.57%",
+              "MemUsage": "87.08MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 8.7,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.21%",
+              "MemUsage": "63.44MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.03%",
+              "MemUsage": "86.91MiB / 7.757GiB",
+              "MemPerc": "1.09%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 12.97,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "43.27%",
+              "MemUsage": "63.59MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "18.56%",
+              "MemUsage": "87.21MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 16.19,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "10.74%",
+              "MemUsage": "63.41MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "7.08%",
+              "MemUsage": "87.23MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 19.5,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "26.52%",
+              "MemUsage": "63.44MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.86%",
+              "MemUsage": "87.44MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 23.73,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "3.93%",
+              "MemUsage": "67.11MiB / 7.757GiB",
+              "MemPerc": "0.84%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "5.25%",
+              "MemUsage": "87.72MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 26.92,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "24.87%",
+              "MemUsage": "63.4MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "8.56%",
+              "MemUsage": "87.71MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 31.14,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "40.26%",
+              "MemUsage": "63.91MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "1.77%",
+              "MemUsage": "87.68MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 34.81,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "23.09%",
+              "MemUsage": "70.14MiB / 7.757GiB",
+              "MemPerc": "0.88%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "6.97%",
+              "MemUsage": "87.73MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 39.02,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "8.76%",
+              "MemUsage": "63.38MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.02%",
+              "MemUsage": "87.73MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 43.23,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "9.32%",
+              "MemUsage": "63.4MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.03%",
+              "MemUsage": "87.79MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 47.44,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "47.79%",
+              "MemUsage": "63.48MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "5.69%",
+              "MemUsage": "87.9MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 51.62,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "26.12%",
+              "MemUsage": "72.71MiB / 7.757GiB",
+              "MemPerc": "0.92%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "2.63%",
+              "MemUsage": "87.92MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 55.66,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "27.56%",
+              "MemUsage": "63.42MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "8.40%",
+              "MemUsage": "88.2MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 59.84,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "7.10%",
+              "MemUsage": "63.42MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "8.66%",
+              "MemUsage": "88.3MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 63.03,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "45.25%",
+              "MemUsage": "63.43MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "2.06%",
+              "MemUsage": "88.43MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 67.22,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.41%",
+              "MemUsage": "63.46MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "5"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.91%",
+              "MemUsage": "88.5MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        }
+      ],
+      "k6": {
+        "options": {
+          "noColor": false,
+          "summaryTrendStats": [
+            "count",
+            "avg",
+            "p(50)",
+            "p(95)",
+            "p(99)",
+            "max"
+          ],
+          "summaryTimeUnit": ""
+        },
+        "state": {
+          "isStdOutTTY": false,
+          "isStdErrTTY": false,
+          "testRunDurationMs": 68082.914808
+        },
+        "metrics": {
+          "http_429": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            }
+          },
+          "http_req_failed": {
+            "type": "rate",
+            "contains": "default",
+            "values": {
+              "rate": 0,
+              "passes": 0,
+              "fails": 504
+            }
+          },
+          "create_429": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            }
+          },
+          "successful_request_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 46.58529474404761,
+              "p(50)": 23.9517735,
+              "p(95)": 174.30434189999994,
+              "p(99)": 380.9525199599999,
+              "max": 531.536871
+            }
+          },
+          "sessions_completed": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 84,
+              "rate": 1.233789714157915
+            }
+          },
+          "http_req_duration": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 46.58529474404761,
+              "p(50)": 23.9517735,
+              "p(95)": 174.30434189999994,
+              "p(99)": 380.9525199599999,
+              "max": 531.536871
+            }
+          },
+          "http_req_waiting": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(99)": 380.8055432499999,
+              "max": 528.331094,
+              "count": 504,
+              "avg": 46.19815527182543,
+              "p(50)": 23.2286775,
+              "p(95)": 172.62606739999998
+            }
+          },
+          "http_req_connecting": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(99)": 0.16582731999999495,
+              "max": 0.852159,
+              "count": 504,
+              "avg": 0.004266835317460318,
+              "p(50)": 0,
+              "p(95)": 0
+            }
+          },
+          "vus": {
+            "type": "gauge",
+            "contains": "default",
+            "values": {
+              "min": 3,
+              "max": 6,
+              "value": 3
+            }
+          },
+          "unexpected_responses": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            }
+          },
+          "http_req_tls_handshaking": {
+            "contains": "time",
+            "values": {
+              "p(99)": 0,
+              "max": 0,
+              "count": 504,
+              "avg": 0,
+              "p(50)": 0,
+              "p(95)": 0
+            },
+            "type": "trend"
+          },
+          "data_received": {
+            "type": "counter",
+            "contains": "data",
+            "values": {
+              "rate": 8715.490540811512,
+              "count": 593376
+            }
+          },
+          "http_req_duration{expected_response:true}": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 46.58529474404761,
+              "p(50)": 23.9517735,
+              "p(95)": 174.30434189999994,
+              "p(99)": 380.9525199599999,
+              "max": 531.536871
+            }
+          },
+          "data_sent": {
+            "values": {
+              "count": 153888,
+              "rate": 2260.3027563373003
+            },
+            "type": "counter",
+            "contains": "data"
+          },
+          "delete_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 10.428864380952385,
+              "p(50)": 6.0145485,
+              "p(95)": 27.999289949999998,
+              "p(99)": 39.35404595000003,
+              "max": 52.976035
+            }
+          },
+          "vus_max": {
+            "type": "gauge",
+            "contains": "default",
+            "values": {
+              "max": 6,
+              "value": 6,
+              "min": 6
+            }
+          },
+          "screen_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "max": 91.268023,
+              "count": 84,
+              "avg": 29.903286595238093,
+              "p(50)": 22.909527,
+              "p(95)": 77.81879439999999,
+              "p(99)": 87.77335116
+            }
+          },
+          "http_reqs": {
+            "contains": "default",
+            "values": {
+              "count": 504,
+              "rate": 7.402738284947491
+            },
+            "type": "counter"
+          },
+          "iterations": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 84,
+              "rate": 1.233789714157915
+            }
+          },
+          "correct_ok_ms": {
+            "contains": "time",
+            "values": {
+              "max": 77.825691,
+              "count": 84,
+              "avg": 22.20537460714286,
+              "p(50)": 18.9078235,
+              "p(95)": 56.29211339999996,
+              "p(99)": 70.47102448000001
+            },
+            "type": "trend"
+          },
+          "iteration_duration": {
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 4781.8196638571435,
+              "p(50)": 4731.8323665,
+              "p(95)": 5336.183478199999,
+              "p(99)": 5377.60066235,
+              "max": 5384.216721
+            },
+            "type": "trend"
+          },
+          "rescreen_ok_ms": {
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 27.106765988095233,
+              "p(50)": 20.5563635,
+              "p(95)": 79.91390139999993,
+              "p(99)": 95.54200445000001,
+              "max": 101.825922
+            },
+            "type": "trend"
+          },
+          "create_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 148.51513333333338,
+              "p(50)": 120.15509,
+              "p(95)": 480.3157274499993,
+              "p(99)": 526.17429163,
+              "max": 531.536871
+            }
+          },
+          "http_req_blocked": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(95)": 0.009696399999999997,
+              "p(99)": 1.35489685999996,
+              "max": 1.931167,
+              "count": 504,
+              "avg": 0.025571488095238112,
+              "p(50)": 0.0047315
+            }
+          },
+          "sessions_created": {
+            "contains": "default",
+            "values": {
+              "count": 84,
+              "rate": 1.233789714157915
+            },
+            "type": "counter"
+          },
+          "completed_lifecycle_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(95)": 835.6499999999991,
+              "p(99)": 876.36,
+              "max": 883,
+              "count": 84,
+              "avg": 281.0595238095238,
+              "p(50)": 231.5
+            }
+          },
+          "facts_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 41.35234355952381,
+              "p(50)": 27.310633,
+              "p(95)": 120.0359563,
+              "p(99)": 185.21429574000004,
+              "max": 202.800354
+            }
+          },
+          "http_req_receiving": {
+            "contains": "time",
+            "values": {
+              "p(99)": 3.0973667999999894,
+              "max": 5.645698,
+              "count": 504,
+              "avg": 0.35245898214285687,
+              "p(50)": 0.1118565,
+              "p(95)": 1.544623499999999
+            },
+            "type": "trend"
+          },
+          "http_req_sending": {
+            "values": {
+              "count": 504,
+              "avg": 0.03468049007936503,
+              "p(50)": 0.0300725,
+              "p(95)": 0.07171514999999998,
+              "p(99)": 0.12533185999999974,
+              "max": 0.243063
+            },
+            "type": "trend",
+            "contains": "time"
+          }
+        },
+        "root_group": {
+          "name": "",
+          "path": "",
+          "id": "d41d8cd98f00b204e9800998ecf8427e",
+          "groups": [],
+          "checks": []
+        }
+      }
+    },
+    {
+      "project": "pathforward-capacity",
+      "peer_requests_per_minute": 600,
+      "virtual_users": 6,
+      "configured_duration_s": 65,
+      "pace_s": 4.5,
+      "samples": [
+        {
+          "elapsed_s": 2.05,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "102.72%",
+              "MemUsage": "63.41MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "17.07%",
+              "MemUsage": "87.86MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "12"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 6,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 6.25,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.23%",
+              "MemUsage": "63.32MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.00%",
+              "MemUsage": "87.28MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 10.52,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.26%",
+              "MemUsage": "63.42MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.02%",
+              "MemUsage": "88.05MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 14.7,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "37.65%",
+              "MemUsage": "72.79MiB / 7.757GiB",
+              "MemPerc": "0.92%",
+              "PIDs": "9"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.52%",
+              "MemUsage": "87.86MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 18.92,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "19.75%",
+              "MemUsage": "71.32MiB / 7.757GiB",
+              "MemPerc": "0.90%",
+              "PIDs": "9"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.96%",
+              "MemUsage": "87.64MiB / 7.757GiB",
+              "MemPerc": "1.10%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 23.12,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.26%",
+              "MemUsage": "63.55MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "8.52%",
+              "MemUsage": "87.95MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 26.34,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "8.15%",
+              "MemUsage": "63.54MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "8"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "1.29%",
+              "MemUsage": "87.97MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 30.58,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "28.73%",
+              "MemUsage": "63.49MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "5.40%",
+              "MemUsage": "88.14MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 33.75,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.25%",
+              "MemUsage": "63.5MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.85%",
+              "MemUsage": "88.46MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 37.0,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "32.25%",
+              "MemUsage": "63.69MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "3.71%",
+              "MemUsage": "88.33MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 40.66,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "47.13%",
+              "MemUsage": "63.48MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "2.59%",
+              "MemUsage": "88.42MiB / 7.757GiB",
+              "MemPerc": "1.11%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 44.86,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "13.79%",
+              "MemUsage": "63.94MiB / 7.757GiB",
+              "MemPerc": "0.81%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.72%",
+              "MemUsage": "88.58MiB / 7.757GiB",
+              "MemPerc": "1.12%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 48.05,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.25%",
+              "MemUsage": "63.5MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "4.76%",
+              "MemUsage": "88.7MiB / 7.757GiB",
+              "MemPerc": "1.12%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 52.09,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "35.27%",
+              "MemUsage": "63.54MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "7"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "7.60%",
+              "MemUsage": "89.05MiB / 7.757GiB",
+              "MemPerc": "1.12%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 56.64,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "98.70%",
+              "MemUsage": "63.56MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "0.17%",
+              "MemUsage": "89.1MiB / 7.757GiB",
+              "MemPerc": "1.12%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 61.08,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "2.15%",
+              "MemUsage": "63.54MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "12.95%",
+              "MemUsage": "89.07MiB / 7.757GiB",
+              "MemPerc": "1.12%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 65.3,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.19%",
+              "MemUsage": "63.55MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "2.71%",
+              "MemUsage": "105.1MiB / 7.757GiB",
+              "MemPerc": "1.32%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        },
+        {
+          "elapsed_s": 69.55,
+          "containers": [
+            {
+              "Name": "pathforward-capacity-api-1",
+              "CPUPerc": "0.20%",
+              "MemUsage": "63.54MiB / 7.757GiB",
+              "MemPerc": "0.80%",
+              "PIDs": "6"
+            },
+            {
+              "Name": "pathforward-capacity-db-1",
+              "CPUPerc": "2.70%",
+              "MemUsage": "105.1MiB / 7.757GiB",
+              "MemPerc": "1.32%",
+              "PIDs": "11"
+            }
+          ],
+          "db_max_connections": 100,
+          "db_client_connections": 5,
+          "db_active_client_connections": 0
+        }
+      ],
+      "k6": {
+        "root_group": {
+          "name": "",
+          "path": "",
+          "id": "d41d8cd98f00b204e9800998ecf8427e",
+          "groups": [],
+          "checks": []
+        },
+        "options": {
+          "summaryTrendStats": [
+            "count",
+            "avg",
+            "p(50)",
+            "p(95)",
+            "p(99)",
+            "max"
+          ],
+          "summaryTimeUnit": "",
+          "noColor": false
+        },
+        "state": {
+          "isStdOutTTY": false,
+          "isStdErrTTY": false,
+          "testRunDurationMs": 69401.253256
+        },
+        "metrics": {
+          "sessions_created": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 84,
+              "rate": 1.2103527826817433
+            }
+          },
+          "rescreen_ok_ms": {
+            "values": {
+              "p(50)": 31.760832,
+              "p(95)": 107.31936454999999,
+              "p(99)": 133.66665144000007,
+              "max": 162.810883,
+              "count": 84,
+              "avg": 38.40835196428572
+            },
+            "type": "trend",
+            "contains": "time"
+          },
+          "vus_max": {
+            "type": "gauge",
+            "contains": "default",
+            "values": {
+              "value": 6,
+              "min": 6,
+              "max": 6
+            }
+          },
+          "http_429": {
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            },
+            "type": "counter"
+          },
+          "delete_ok_ms": {
+            "values": {
+              "count": 84,
+              "avg": 13.839059785714282,
+              "p(50)": 10.2680075,
+              "p(95)": 43.17857434999994,
+              "p(99)": 59.98266791000003,
+              "max": 74.74266
+            },
+            "type": "trend",
+            "contains": "time"
+          },
+          "http_req_waiting": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "max": 758.442636,
+              "count": 504,
+              "avg": 65.15929429563495,
+              "p(50)": 34.4547165,
+              "p(95)": 241.82186609999994,
+              "p(99)": 661.1752229799939
+            }
+          },
+          "successful_request_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "max": 762.966999,
+              "count": 504,
+              "avg": 65.76010677579362,
+              "p(50)": 35.3958765,
+              "p(95)": 243.6193456999999,
+              "p(99)": 661.6746369999938
+            }
+          },
+          "facts_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 51.17559321428571,
+              "p(50)": 38.9496345,
+              "p(95)": 151.37927774999986,
+              "p(99)": 164.27945516,
+              "max": 164.438855
+            }
+          },
+          "create_429": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            }
+          },
+          "create_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 200.67469185714276,
+              "p(50)": 160.688581,
+              "p(95)": 705.1173573499998,
+              "p(99)": 755.80841749,
+              "max": 762.966999
+            }
+          },
+          "vus": {
+            "values": {
+              "value": 4,
+              "min": 4,
+              "max": 6
+            },
+            "type": "gauge",
+            "contains": "default"
+          },
+          "sessions_completed": {
+            "values": {
+              "rate": 1.2103527826817433,
+              "count": 84
+            },
+            "type": "counter",
+            "contains": "default"
+          },
+          "data_sent": {
+            "type": "counter",
+            "contains": "data",
+            "values": {
+              "rate": 2217.3662978729535,
+              "count": 153888
+            }
+          },
+          "http_req_duration": {
+            "contains": "time",
+            "values": {
+              "avg": 65.76010677579362,
+              "p(50)": 35.3958765,
+              "p(95)": 243.6193456999999,
+              "p(99)": 661.6746369999938,
+              "max": 762.966999,
+              "count": 504
+            },
+            "type": "trend"
+          },
+          "iteration_duration": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(95)": 5889.4304843,
+              "p(99)": 5899.46224523,
+              "max": 5900.338741,
+              "count": 84,
+              "avg": 4896.941174130952,
+              "p(50)": 4803.044306
+            }
+          },
+          "http_req_tls_handshaking": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 0,
+              "p(50)": 0,
+              "p(95)": 0,
+              "p(99)": 0,
+              "max": 0
+            }
+          },
+          "correct_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "max": 171.888873,
+              "count": 84,
+              "avg": 37.47505607142856,
+              "p(50)": 30.0076235,
+              "p(95)": 98.76376799999998,
+              "p(99)": 168.08433892
+            }
+          },
+          "iterations": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 84,
+              "rate": 1.2103527826817433
+            }
+          },
+          "http_req_failed": {
+            "type": "rate",
+            "contains": "default",
+            "values": {
+              "rate": 0,
+              "passes": 0,
+              "fails": 504
+            }
+          },
+          "http_req_receiving": {
+            "values": {
+              "max": 11.369159,
+              "count": 504,
+              "avg": 0.552795736111111,
+              "p(50)": 0.12905250000000001,
+              "p(95)": 2.2029032499999985,
+              "p(99)": 6.537685989999997
+            },
+            "type": "trend",
+            "contains": "time"
+          },
+          "http_reqs": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 504,
+              "rate": 7.26211669609046
+            }
+          },
+          "http_req_blocked": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(95)": 0.010943899999999993,
+              "p(99)": 1.513970399999956,
+              "max": 1.653965,
+              "count": 504,
+              "avg": 0.024733946428571452,
+              "p(50)": 0.004485
+            }
+          },
+          "completed_lifecycle_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(99)": 1399.17,
+              "max": 1400,
+              "count": 84,
+              "avg": 396.23809523809524,
+              "p(50)": 302.5,
+              "p(95)": 1389.1999999999998
+            }
+          },
+          "http_req_duration{expected_response:true}": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 65.76010677579362,
+              "p(50)": 35.3958765,
+              "p(95)": 243.6193456999999,
+              "p(99)": 661.6746369999938,
+              "max": 762.966999
+            }
+          },
+          "http_req_sending": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 504,
+              "avg": 0.04801674404761902,
+              "p(50)": 0.02782,
+              "p(95)": 0.08659524999999997,
+              "p(99)": 0.23194859999999928,
+              "max": 4.241517
+            }
+          },
+          "unexpected_responses": {
+            "type": "counter",
+            "contains": "default",
+            "values": {
+              "count": 0,
+              "rate": 0
+            }
+          },
+          "data_received": {
+            "type": "counter",
+            "contains": "data",
+            "values": {
+              "count": 593376,
+              "rate": 8549.932056863834
+            }
+          },
+          "screen_ok_ms": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "count": 84,
+              "avg": 52.98788776190475,
+              "p(50)": 36.5049995,
+              "p(95)": 188.8562059999998,
+              "p(99)": 260.72077201999997,
+              "max": 263.172763
+            }
+          },
+          "http_req_connecting": {
+            "type": "trend",
+            "contains": "time",
+            "values": {
+              "p(50)": 0,
+              "p(95)": 0,
+              "p(99)": 0.15291273999999536,
+              "max": 0.35579,
+              "count": 504,
+              "avg": 0.0026973333333333333
+            }
+          }
+        }
+      }
+    }
+  ]
+}

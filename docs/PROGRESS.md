@@ -85,3 +85,7 @@ Recomputed the recorded case, question, definitive decision and abstention denom
 ## Final Phase 4 release validation
 
 The Phase 4 implementation is recorded in local commit `4788ffd`. Final checks passed 40 backend and PostgreSQL tests, 11 Edge tests and the production build. Public restrictions and log privacy passed local probes. Original benchmark evidence is unchanged. Four longer k6 runs and six image scan reports were preserved. Container OS findings block hosting. Independent benchmark labels, Gemini free-tier access, seven human policy reviews, participant sessions, manual screen-reader review and hosted CI are pending. See [Release readiness](RELEASE_READINESS.md).
+
+## Feature-freeze release candidate
+
+Rebuilt both runtime images after reviewing supported alternatives and patching OS packages. The final API and frontend have zero high or critical Trivy OS-package rows. The full-chain gate continues to flag build and local database findings and the unpatched ancestors. Repeated the previous baseline of 40 backend and PostgreSQL tests and 11 Edge browser tests. Build, schema, axe, public-mode probes, dependency and credential scanning, and scoped log checks passed. Gemini fixture validation exercised 18 fictional examples offline with zero upstream requests. The reviewer ZIP is created from the local remediation commit. Live extraction, independent evaluation, human policy review, usability, hosted CI and release approval remain pending.

@@ -1,2 +1,5 @@
 benchmark/phase1-v1/*.json text eol=lf
 benchmark/phase1-v1/SHA256SUMS text eol=lf
+backend/data/embeddings.npy export-ignore
+PathForward.png export-ignore
+benchmark/release-candidate/**/*.json text eol=lf

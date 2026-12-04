@@ -38,3 +38,50 @@ Two isolated local runs completed 84/84 sessions each at 7.25–7.32 successful 
 - Built a React, FastAPI and PostgreSQL utility-assistance demo with keyless structured intake, deterministic policy evaluation and version-pinned screening sessions.
 - Compared three question-ordering strategies on 60 frozen synthetic cases and published exact outcomes and question burden, including the adaptive strategy's two extra prompts.
 - Validated the local release with 40 backend and 11 browser tests, repeated public and isolated k6 runs, and a reproducible Trivy image audit that documented unresolved release blockers.
+
+## Feature-freeze release candidate
+
+The candidate is ready for independent local review. Hosting remains gated on the full image-chain decision, hosted checks and approvals.
+
+### Security and regression evidence
+
+| Check | Candidate result |
+|---|---|
+| Final backend OS scan | 2 critical and 92 high to 0 critical and 0 high |
+| Final frontend OS scan | 5 critical and 28 high to 0 critical and 0 high |
+| Full image-chain scan | Exit 1. Node build-only zlib and local PostgreSQL libxml2 critical findings remain. Unpatched ancestors also retain findings. |
+| Backend and PostgreSQL | 40 passed, matching the baseline |
+| Edge Playwright | 11 passed, matching the baseline. Axe and keyboard checks passed at the tested viewport sizes. |
+| Build and data | Production frontend build, fresh capacity-stack migration, and Alembic schema comparison passed. |
+| Privacy and dependencies | Both public keyless screening and deletion probes passed. Scoped log checks, npm audit, pinned pip audit, pip check and credential pattern scan passed. |
+
+The scan review lists each high or critical runtime advisory, package, installed and fixed versions, exposure assessment and action. Final-image results are scoped to OS packages and the scanned image IDs. The local database finding has no scanner-listed fix. The planned managed database needs its own patch review. [Security](SECURITY.md)
+
+### Provider and external review
+
+Both extraction adapters are implemented and mock-tested. Gemini is the intended live provider. The smoke command validated all 18 fictional fixtures offline. With provider calls disabled, its live entry point exited 2 with zero upstream attempts. Credentials and free-tier confirmation were absent. Live Gemini and OpenAI results and extraction quality evaluation are pending. Public mode is keyless, with mocked examples labeled and free text disabled. API and infrastructure expenditure was $0.
+
+Seven cases still need human policy review. The independent 24-case concealed evaluation, 5–8 usability sessions and manual screen-reader checks await external participants. The 60-case visible benchmark and original raw outputs are unchanged. [External validation](EXTERNAL_VALIDATION.md)
+
+The Render and Neon plan documentation and local equivalents were reviewed. Account quotas, hosted CI, host TLS and logging, rate behavior at the edge and authorization remain release gates. [Deployment](DEPLOYMENT.md)
+
+### Source handoff
+
+The release ZIP is built from the local remediation commit. From the repository root, use the following commands to reproduce it and independently validate its contents.
+
+```powershell
+git -c core.autocrlf=false archive --format=zip --output ../PathForward_2.1_Release_Candidate.zip HEAD
+python -B scripts/scan_credentials.py --zip ../PathForward_2.1_Release_Candidate.zip
+```
+
+The archive includes the source, tests, policies, migrations, benchmark inputs and reports, and complete project documentation. The credential template specifies empty secret values. Git history, ignored local files and build output, the historical PNG, and a generated legacy embedding binary are excluded.
+
+### Resume evidence
+
+- Remediated 127 high or critical OS-package advisory rows across two runtime images and verified the rebuilt artifact IDs with reproducible Trivy reports.
+- Revalidated 40 backend and PostgreSQL tests and 11 browser tests, including automated accessibility and public privacy controls.
+- Published three question-order comparisons across 60 frozen synthetic cases and reported the absence of an adaptive burden or maintenance advantage.
+
+### Candidate performance
+
+Two isolated runs completed 84/84 sessions each at 7.26–7.40 successful requests/s. Public mode showed a local latency regression, with P95 rising from 222.4–341.1 ms in the earlier runs to 366.2–444.3 ms. All 66 public errors were HTTP 429 responses across 678 requests. All created sessions completed, and neither mode returned an unexpected response. The repeated workload does not isolate the cause. [Performance](PERFORMANCE.md)

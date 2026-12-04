@@ -58,3 +58,23 @@ Each experiment runs twice with six constant virtual users, 65 seconds of load a
 The limiter explains the public failures. Connection samples exclude the sampler itself and show ample headroom at this workload. API CPU peaked above one logical core during one isolated run. The paced workload and discrete samples leave the saturation point and the cause of tail latency undetermined. No optimization was applied. The isolated database uses tmpfs, which limits direct comparisons with the public stack's named volume. Both results are local estimates for the stated workload and exclude Nginx and hosted network latency. The runner preserves existing outputs and accepts a new output file path for repeat measurements.
 
 [Public raw results](../benchmark/phase4/release_performance_public.json) · [Isolated raw results](../benchmark/phase4/release_performance_isolated.json)
+
+## Feature-freeze runtime comparison
+
+Repeated the same six-user, 65-second workload with two runs per mode, on the same Docker Desktop VM configuration, with 4.5 seconds of pacing. The public peer limit remained 180/minute and the isolated rate limit remained 600/minute. The API containers reported different image index IDs and an identical platform manifest digest. The isolated root filesystem layer IDs also matched the backend Trivy report. The workload accesses the API directly, so this compares the Python runtime and local environment. It does not measure the Nginx change.
+
+```powershell
+python -B scripts/release_performance.py --mode public --output public-candidate.json
+python -B scripts/release_performance.py --mode isolated --output isolated-candidate.json
+```
+
+| Run | Requests | All / successful req/s | HTTP 429 / unexpected | Success P50 / P95 / P99 ms | Completed / created |
+|---|---:|---:|---:|---:|---:|
+| Public 1 | 294 | 4.24 / 3.63 | 42 (14.29%) / 0 | 62.2 / 444.3 / 1226.3 | 42/42 |
+| Public 2 | 384 | 5.55 / 5.20 | 24 (6.25%) / 0 | 52.2 / 366.2 / 663.6 | 60/60 |
+| Isolated 1 | 504 | 7.40 / 7.40 | 0 / 0 | 24.0 / 174.3 / 381.0 | 84/84 |
+| Isolated 2 | 504 | 7.26 / 7.26 | 0 / 0 | 35.4 / 243.6 / 661.7 | 84/84 |
+
+The public runs returned 66 rate limits out of 678 requests and had higher successful P95 latency than both Phase 4 public runs (366.2–444.3 ms versus 222.4–341.1 ms). They also processed fewer successful requests per second (3.63–5.20 versus 4.71–5.36). Isolated throughput and session completion were comparable. One isolated run had lower P95 than the baseline range and the other had slightly higher P95. Connection samples peaked at six of 100, with zero active clients at the sampled instants. Public peak API CPU was 219%, higher than the earlier 54%, while isolated peak API CPU was 103%. Sampled API memory peaked at 75.24 MiB and PostgreSQL at 105.1 MiB. The two-run samples and different local load conditions do not establish causation. Treat the public latency increase as an observed regression in this run set. No tuning was applied.
+
+[Public candidate raw results](../benchmark/release-candidate/performance-public.json) · [Isolated candidate raw results](../benchmark/release-candidate/performance-isolated.json)

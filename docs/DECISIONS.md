@@ -46,3 +46,9 @@ Keep the original benchmark and short performance artifacts immutable. Publish r
 Use a custodian-operated concealed benchmark harness with an external manifest and pinned policy snapshots. Publish aggregates through the reviewer after the implementation is frozen. Existing visible labels validate the harness mechanics only.
 
 Treat package and container OS advisory checks as distinct release gates. The optional hosted image workflow archives reports and fails on critical and fixable high findings in the scanned images. Hosted provisioning and real-policy activation require separate review and approval.
+
+## Release candidate under feature freeze
+
+Keep the existing application and deployment shape. Use the digest-pinned Python 3.12 Alpine runtime with binary wheels and stable-branch security updates. Refresh the pinned Node 22 build stage. Patch the stable unprivileged Nginx package, remove unused dynamic modules, and preserve the original proxy configuration. The repository pins the base digests. Alpine security indexes may advance, so final image IDs and scan evidence identify the tested builds.
+
+Prepare the reviewer ZIP from the local remediation commit using Git archive. Exclude the historical screenshot and generated legacy embedding array. Include the project instructions, design plan, benchmark data and raw results. Scan the archive as a separate deliverable.
