@@ -1,6 +1,6 @@
 name: PathForward checks
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -59,3 +59,20 @@ jobs:
         working-directory: frontend
         env:
           PUBLIC_DEMO_TEST_URL: http://127.0.0.1:18082
+
+  image-release-gate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: docker build --target backend -t pathforward-api:local .
+      - run: docker build --target frontend -t pathforward-frontend:latest .
+      - run: python scripts/scan_release_images.py --output release-os-scan --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pathforward-release-os-scan
+          path: release-os-scan/

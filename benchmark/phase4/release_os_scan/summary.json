@@ -1,0 +1,171 @@
+{
+  "scanner": "aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c",
+  "images": {
+    "node-base": {
+      "image": "node:22.18.0-bookworm-slim@sha256:752ea8a2f758c34002a0461bd9f1cee4f9a3c36d48494586f60ffce1fc708e0e",
+      "image_id": "sha256:955b467cb9a2a941cb181f7cf1d2405c1dd24b4566a3598b7eae7ecca1a769d1",
+      "database_created_at": null,
+      "counts": {
+        "HIGH": 46,
+        "LOW": 100,
+        "MEDIUM": 152,
+        "UNKNOWN": 17,
+        "CRITICAL": 6
+      },
+      "high_critical_fix_available": [
+        "CVE-2023-31484",
+        "CVE-2025-6020",
+        "CVE-2025-68973",
+        "CVE-2026-103111",
+        "CVE-2026-109518",
+        "CVE-2026-124851",
+        "CVE-2026-13221",
+        "CVE-2026-33845",
+        "CVE-2026-33846",
+        "CVE-2026-3833",
+        "CVE-2026-42009",
+        "CVE-2026-42010",
+        "CVE-2026-42496",
+        "CVE-2026-42497",
+        "CVE-2026-4878",
+        "CVE-2026-48962",
+        "CVE-2026-57432",
+        "CVE-2026-57433",
+        "CVE-2026-8376",
+        "CVE-2026-85091",
+        "CVE-2026-86145",
+        "CVE-2026-89157",
+        "CVE-2026-89161"
+      ]
+    },
+    "nginx-base": {
+      "image": "nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03",
+      "image_id": "sha256:b252f703bfef51b61a4b369dfd6316b5acaa8f6b5eb0116b92de6fdc1aa42454",
+      "database_created_at": null,
+      "counts": {
+        "CRITICAL": 5,
+        "HIGH": 28,
+        "MEDIUM": 24,
+        "LOW": 57
+      },
+      "high_critical_fix_available": [
+        "CVE-2026-107494",
+        "CVE-2026-107891",
+        "CVE-2026-111497",
+        "CVE-2026-113351",
+        "CVE-2026-113425",
+        "CVE-2026-115506",
+        "CVE-2026-117610",
+        "CVE-2026-118370",
+        "CVE-2026-118899",
+        "CVE-2026-11979",
+        "CVE-2026-121810",
+        "CVE-2026-123007",
+        "CVE-2026-123633",
+        "CVE-2026-123634",
+        "CVE-2026-124709",
+        "CVE-2026-125350",
+        "CVE-2026-140044",
+        "CVE-2026-85091",
+        "CVE-2026-86138",
+        "CVE-2026-86139",
+        "CVE-2026-86140",
+        "CVE-2026-86142",
+        "CVE-2026-86143",
+        "CVE-2026-86144",
+        "CVE-2026-87636",
+        "CVE-2026-92392",
+        "CVE-2026-9947"
+      ]
+    },
+    "python-base": {
+      "image": "python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+      "image_id": "sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23",
+      "database_created_at": null,
+      "counts": {
+        "LOW": 120,
+        "HIGH": 92,
+        "MEDIUM": 155,
+        "UNKNOWN": 12,
+        "CRITICAL": 2
+      },
+      "high_critical_fix_available": [
+        "CVE-2025-6020",
+        "CVE-2026-124851",
+        "CVE-2026-85091"
+      ]
+    },
+    "postgres": {
+      "image": "postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+      "image_id": "sha256:27aa017e1766f3ab3af3701c15f045b222603c679d06876caadc9d24f6093ade",
+      "database_created_at": null,
+      "counts": {
+        "LOW": 173,
+        "HIGH": 73,
+        "MEDIUM": 127,
+        "UNKNOWN": 21,
+        "CRITICAL": 1
+      },
+      "high_critical_fix_available": [
+        "CVE-2026-124851"
+      ]
+    },
+    "backend": {
+      "image": "pathforward-api:local",
+      "image_id": "sha256:cde05aea2c461d580615681337a19bae807cde4285a2e9d4caf7065f29e57395",
+      "database_created_at": null,
+      "counts": {
+        "LOW": 120,
+        "HIGH": 92,
+        "MEDIUM": 155,
+        "UNKNOWN": 12,
+        "CRITICAL": 2
+      },
+      "high_critical_fix_available": [
+        "CVE-2025-6020",
+        "CVE-2026-124851",
+        "CVE-2026-85091"
+      ]
+    },
+    "frontend": {
+      "image": "pathforward-frontend:latest",
+      "image_id": "sha256:e12a1eee391bee5da013956a9f75986af980a480479b06ed06401b93f8b19f39",
+      "database_created_at": null,
+      "counts": {
+        "CRITICAL": 5,
+        "HIGH": 28,
+        "MEDIUM": 24,
+        "LOW": 57
+      },
+      "high_critical_fix_available": [
+        "CVE-2026-107494",
+        "CVE-2026-107891",
+        "CVE-2026-111497",
+        "CVE-2026-113351",
+        "CVE-2026-113425",
+        "CVE-2026-115506",
+        "CVE-2026-117610",
+        "CVE-2026-118370",
+        "CVE-2026-118899",
+        "CVE-2026-11979",
+        "CVE-2026-121810",
+        "CVE-2026-123007",
+        "CVE-2026-123633",
+        "CVE-2026-123634",
+        "CVE-2026-124709",
+        "CVE-2026-125350",
+        "CVE-2026-140044",
+        "CVE-2026-85091",
+        "CVE-2026-86138",
+        "CVE-2026-86139",
+        "CVE-2026-86140",
+        "CVE-2026-86142",
+        "CVE-2026-86143",
+        "CVE-2026-86144",
+        "CVE-2026-87636",
+        "CVE-2026-92392",
+        "CVE-2026-9947"
+      ]
+    }
+  }
+}

@@ -27,3 +27,34 @@ At 8 VUs the all-response percentiles were 52.6 / 353.5 / 461.4 ms. Fast rate-li
 The PostgreSQL sampler excludes its own connection. It saw zero concurrently active client queries at sample instants, so short concurrent work may have fallen between samples. CPU percent comes from Docker stats, where roughly 100% corresponds to one logical CPU. Peaks are sampled and CPU/memory peaks need not occur together.
 
 The measured limit at eight users was intentional request admission control. No tuning was applied, and there is no before/after optimization result. These short paced samples do not establish a hosted capacity, a saturation point, or an SLO. The database concurrency regression separately tests racing updates to the same session. [Raw k6 summaries and sampling](../benchmark/phase4/local_performance.json) · [Grafana summary documentation](https://grafana.com/docs/k6/latest/get-started/results-output/)
+
+## Repeated Phase 4 release runs
+
+Use the standard local release quickstart in [DEPLOYMENT.md](DEPLOYMENT.md), then run these commands from the repository root. Both experiments use fictional households and the same released API image. The isolated stack uses an internal network, an ephemeral PostgreSQL database and no published ports. The workload reaches the API directly on the local Docker bridge.
+
+```powershell
+python -B scripts/release_performance.py --mode public --output public-repeat.json
+docker compose --env-file .env.phase1.local -f compose.capacity.yaml up -d --wait
+python -B scripts/release_performance.py --mode isolated --output isolated-repeat.json
+docker compose --env-file .env.phase1.local -f compose.capacity.yaml stop
+```
+
+Each experiment runs twice with six constant virtual users, 65 seconds of load and 4.5 seconds of pacing after each lifecycle. Each complete lifecycle creates a session, records facts, screens, corrects a fact, rescreens and deletes. All users share one source. Each run restarts its API process to reset the limiter. The public experiment uses the standard 180 requests per minute per peer and keeps the global cap, public restrictions and other security controls in place. The isolated local peer limit is 600 per minute. The elapsed time includes the k6 grace period. Successful latency percentiles use successful requests only.
+
+| Run | Elapsed s | Requests | All / successful req/s | HTTP 429 / unexpected | Successful P50 / P95 / P99 ms | Completed / created |
+|---|---:|---:|---:|---:|---:|---:|
+| Public 1 | 67.47 | 349 | 5.17 / 4.71 | 31 (8.88%) / 0 | 45.0 / 341.1 / 468.9 | 53/53 |
+| Public 2 | 67.22 | 384 | 5.71 / 5.36 | 24 (6.25%) / 0 | 31.8 / 222.4 / 488.6 | 60/60 |
+| Isolated 1 | 69.52 | 504 | 7.25 / 7.25 | 0 / 0 | 34.7 / 240.9 / 506.4 | 84/84 |
+| Isolated 2 | 68.85 | 504 | 7.32 / 7.32 | 0 / 0 | 35.2 / 223.7 / 583.1 | 84/84 |
+
+| Run | Samples | Peak DB clients / limit (active) | API peak CPU / MiB | DB peak CPU / MiB |
+|---|---:|---|---|---|
+| Public 1 | 18 | 6/100 (0) | 50.89% / 65.12 | 20.31% / 72.11 |
+| Public 2 | 18 | 5/100 (1) | 54.11% / 68.47 | 25.60% / 70.94 |
+| Isolated 1 | 18 | 5/100 (0) | 80.35% / 77.24 | 21.67% / 88.56 |
+| Isolated 2 | 19 | 5/100 (1) | 118.89% / 69.20 | 27.57% / 89.17 |
+
+The limiter explains the public failures. Connection samples exclude the sampler itself and show ample headroom at this workload. API CPU peaked above one logical core during one isolated run. The paced workload and discrete samples leave the saturation point and the cause of tail latency undetermined. No optimization was applied. The isolated database uses tmpfs, which limits direct comparisons with the public stack's named volume. Both results are local estimates for the stated workload and exclude Nginx and hosted network latency. The runner preserves existing outputs and accepts a new output file path for repeat measurements.
+
+[Public raw results](../benchmark/phase4/release_performance_public.json) · [Isolated raw results](../benchmark/phase4/release_performance_isolated.json)

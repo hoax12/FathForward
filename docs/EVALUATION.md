@@ -67,3 +67,9 @@ python -B -m ai.live_smoke --live
 ```
 
 The fictional extraction fixture check passed with 18 messages. The live command stopped before any outbound call because Gemini credentials and free-tier confirmation were absent. Both live comparison arms are unmeasured, and larger independently labeled extraction data remains pending. Quota and fallback results in the regression suite are mocked model coverage. API spend for this phase was $0. The [raw evidence index](../benchmark/phase4/README.md) links the case traces and container performance results.
+
+## Release review
+
+Recounted the preserved per-case outputs for all three strategies. Each matched 60/60 frozen labels, produced 50/60 definitive outcomes, and correctly abstained on 10/10 cases with non-definitive labels. The false-positive and false-negative denominators were 18 negative and 32 positive labels, with zero in either error category. The 40 development and 20 visible holdout cases came from the same frozen dataset. Static skip logic used 668 prompts and 262 sensitive prompts, adaptive used 670 and 264, and categorical-first used 668 and 262. Adaptive questioning did not outperform static skip logic. Neither approach demonstrated a maintenance advantage across the tested threshold, conditional requirement and synthetic program edits. Categorical-first eliminated two extra prompts on LA-048 and LA-049 in this experiment. Its general performance remains unmeasured.
+
+The independent 24-case concealed benchmark requires a custodian and an independently labeled packet. The release harness was tested with visible fixtures. Live provider outcomes, human policy verification and usability results remain pending. See [External validation](EXTERNAL_VALIDATION.md).

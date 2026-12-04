@@ -81,3 +81,7 @@ Final local Phase 4 verification passed with 37 backend tests, Alembic schema co
 ### Phase 4 provisional review
 
 Recomputed the recorded case, question, definitive decision and abstention denominators directly from the traces. The static and current adaptive arms both matched 60/60 target references. Static used 668 prompts compared with adaptive's 670. Adaptive did not outperform static skip logic on the measured outcomes. Neither strategy showed a maintenance advantage on the tested changes, since both derive skip behavior from shared YAML and reused known facts. The categorical-first variant remains an offline experiment, with no evidence of general superiority. All original raw outputs and the frozen 60-case inputs remain unchanged.
+
+## Final Phase 4 release validation
+
+The Phase 4 implementation is recorded in local commit `4788ffd`. Final checks passed 40 backend and PostgreSQL tests, 11 Edge tests and the production build. Public restrictions and log privacy passed local probes. Original benchmark evidence is unchanged. Four longer k6 runs and six image scan reports were preserved. Container OS findings block hosting. Independent benchmark labels, Gemini free-tier access, seven human policy reviews, participant sessions, manual screen-reader review and hosted CI are pending. See [Release readiness](RELEASE_READINESS.md).

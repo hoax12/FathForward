@@ -34,6 +34,14 @@ Public documentation checked December 3, 2026. Account quotas and payment settin
 
 **Alternative for approval** — Cloudflare Pages for the static frontend, Render Free for the API, and Supabase Free PostgreSQL. Set the frontend API origin at build time and allow only the exact Pages origin on the server. Verify preflight and session operations over HTTPS. Maintain the same PostgreSQL schema and app release behavior.
 
+## Final zero-cost account checkpoint
+
+The public Render and Neon plan documentation was rechecked. Account dashboards and remaining allowances are still unverified. Before any approved provisioning, the account owner must check Render's actual workspace plan, remaining free instance hours, bandwidth, build minutes, absence of a saved payment method, and overage suspension behavior. On Neon, check Free plan status, the project's available storage, compute and transfer, region, and absence of paid add-ons or auto-upgrade. If either dashboard cannot establish zero-cost operation, stop. [Render free services](https://render.com/docs/free) · [Neon plans](https://neon.com/docs/introduction/plans)
+
+The release configuration uses one Docker backend image with bundled assets, an external PostgreSQL secret URL requiring TLS, `PATHFORWARD_PUBLIC_DEMO=1`, `LLM_PROVIDER=none`, `PATHFORWARD_ENABLE_PROVIDER_CALLS=0`, and empty CORS origins, approval digests and provider keys. Apply migrations through a direct TLS connection before routing traffic. Reuse the prior image only after checking schema compatibility. Preserve database state on rollback and rehearse any necessary downgrade first.
+
+After a separately approved push, run the standard CI workflow and manually dispatch the image audit gate. The audit is expected to block the currently scanned images. Address the [OS findings](SECURITY.md#base-image-review-requirement), then repeat the build and audit. A repository push does not authorize provisioning or deployment.
+
 ## Release and rollback
 
 1. Obtain approval for the push and separate approval for deployment. Confirm the selected tier, regions, limits, payment settings and absence of automatic paid upgrades. Keep cloud credentials outside Git.

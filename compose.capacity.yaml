@@ -1,0 +1,43 @@
+name: pathforward-capacity
+services:
+  db:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_USER: pathforward
+      POSTGRES_DB: pathforward
+      POSTGRES_PASSWORD: ${PATHFORWARD_DB_PASSWORD:?Set a local PostgreSQL password}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pathforward -d pathforward"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: pathforward-api:local
+    pull_policy: never
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://pathforward:${PATHFORWARD_DB_PASSWORD:?Set a local PostgreSQL password}@db:5432/pathforward
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: pathforward-api:local
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql+psycopg://pathforward:${PATHFORWARD_DB_PASSWORD:?Set a local PostgreSQL password}@db:5432/pathforward
+      PATHFORWARD_PUBLIC_DEMO: "1"
+      PATHFORWARD_ENABLE_PROVIDER_CALLS: "0"
+      HTTP_REQUESTS_PER_PEER_MINUTE: "600"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+networks:
+  default:
+    internal: true

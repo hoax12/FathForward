@@ -17,9 +17,30 @@ Playwright exercised keyboard activation, answer focus, result-heading focus, na
 
 - Do not expose real household intake or activate real-provider screening until policy review, retention and abuse controls, and a deployment-specific security assessment are complete. Public portfolio mode is fictional and keyless.
 - A free-tier Gemini project and its policy/region terms have yet to be confirmed in an account. Keep live extraction disabled until then.
-- Request limits are process-local outside the provider quota. Dedicated edge throttling, host TLS configuration, infrastructure access logging review, and proof of zero-cost account configuration remain predeployment checks. Base-image operating-system vulnerability scanning and hosted-CI execution remain unverified.
+- Request limits are process-local outside the provider quota. Dedicated edge throttling, host TLS configuration, infrastructure access logging review, and proof of zero-cost account configuration remain predeployment checks. Hosted CI execution remains unverified. The local OS scan below establishes an additional release gate.
 - The credential scan checks common formats in the current worktree. It is not a Git-history or secret-store audit.
 
 ## Base-image review requirement
 
-The Python and npm scans cover language dependency locks. Before a hosted release, scan the exact Linux digests of the Python, Nginx, Node build, and PostgreSQL bases and the final API and frontend images with an up-to-date local OS advisory scanner. Record image digests, database freshness, architecture, severity, fix status and runtime reachability. Resolve fixable high/critical runtime issues or require documented human review before release. Rebuild and rescan pinned images after updates. Host runtime and kernel patching remain separate deployment controls. No OS-layer scan result is implied by the dependency scans.
+The Python and npm scans cover language dependency locks. The local Trivy 0.69.3 OS scan used exported Linux x86-64 images, a read-only archive, no Docker socket, and an offline scan after downloading the advisory database. The stored database metadata reports an update at 2026-12-04 01:13 UTC (December 3 Pacific time). Counts below are package advisory findings, not unique CVEs or proven exploitability. [Scanner method](https://trivy.dev/docs/latest/target/container_image/) · [Scan summary and raw findings](../benchmark/phase4/release_os_scan/)
+
+| Image | Critical | High | High/critical rows with a fixed version |
+|---|---:|---:|---:|
+| Node build base | 6 | 46 | 27 |
+| Python base | 2 | 92 | 6 |
+| Nginx base | 5 | 28 | 33 |
+| PostgreSQL local image | 1 | 73 | 2 |
+| Built API image | 2 | 92 | 6 |
+| Built frontend image | 5 | 28 | 33 |
+
+The Nginx container directly serves requests and is blocked by multiple fixable Nginx findings. The primary single-service deployment serves React from FastAPI and would omit that Nginx image. This does not clear the API image, whose critical rows concern SQLite and zlib packages. Trivy listed no fixed version for those two rows in this image. PathForward uses PostgreSQL for application persistence, but package presence and the database choice alone cannot establish reachability. The local PostgreSQL image also has an unresolved critical libxml2 row. The Node findings primarily affect build-time exposure. The scanning check found the currently advertised compatible Python, Nginx and PostgreSQL tags resolving to the same pinned digests.
+
+Before release, refresh and rescan compatible images or apply reviewed package fixes, then record an authorized risk decision for any remaining severe findings. Keep hosted TLS, proxy logging, throttling and kernel patching as separate controls. The on-demand hosted workflow is prepared to retain a scan artifact and fail the image gate on critical or fixable high/critical findings. It has not run remotely.
+
+```powershell
+python -B scripts/scan_release_images.py --output C:/pathforward-audit/new-image-scan --gate
+```
+
+## Final local log and ownership probes
+
+`python -B scripts/audit_release_logs.py` passed on the local public API, frontend proxy, PostgreSQL container and temporary keyless development service. The probe checked unique fictional intake markers, an actual ephemeral session token and the local database password for literal disclosure. It exercised public free-text restrictions, extra-field rejection, owner authorization, expiration and deletion. The PostgreSQL integration suite separately passed concurrency with atomic rollback, expiry purge, cascade deletion, extraction ownership and exact policy pinning. These probes cover exercised traffic in the local environment. Current npm and pinned Python dependency audits reported zero known findings, and `pip check` passed. Operating-system findings remain open as documented above.

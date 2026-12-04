@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from hashlib import sha256
 import json
 from math import ceil
 import os
@@ -17,9 +18,18 @@ from ai.proposals import FactProposals, from_environment
 DATA = Path(__file__).with_name("gemini_smoke_cases.json")
 
 
-def load_cases():
-    cases = json.loads(DATA.read_text(encoding="utf-8"))
-    if len(cases) != 18 or len({case["id"] for case in cases}) != len(cases):
+def load_cases(dataset: Path | None = None, fingerprint: str | None = None):
+    raw = (dataset or DATA).read_bytes()
+    parsed = json.loads(raw)
+    if dataset is not None:
+        if sha256(raw).hexdigest() != fingerprint or parsed.get("synthetic_only") is not True:
+            raise ValueError("Use a frozen synthetic-only evaluation dataset.")
+        cases = parsed["cases"]
+        valid_size = 19 <= len(cases) <= 500
+    else:
+        cases = parsed
+        valid_size = len(cases) == 18
+    if not valid_size or len({case["id"] for case in cases}) != len(cases):
         raise ValueError("Invalid smoke fixture catalog")
     for case in cases:
         FactProposals.model_validate(case["expected"])
@@ -106,6 +116,7 @@ def run(cases, port, rpm):
         "refusal_rate": ratio("refused", "messages"),
         "failure_rate": ratio("unavailable", "messages"),
         "latency_observations": len(latency),
+        "latency_ms_samples": latency,
         "p50_ms": median(latency) if latency else None,
         "p95_ms": sorted(latency)[ceil(0.95 * len(latency)) - 1] if latency else None,
     }
@@ -115,16 +126,38 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--dataset", type=Path, help="Frozen expanded fictional dataset")
+    parser.add_argument("--sha256", help="Custodian's SHA-256 for --dataset")
+    parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--count", type=int)
+    parser.add_argument("--output", type=Path, help="New aggregate report path for a live run")
     args = parser.parse_args()
-    cases = load_cases()
+    try:
+        catalog = load_cases(args.dataset, args.sha256)
+    except (KeyError, ValueError, TypeError, AttributeError, OSError):
+        parser.error("Invalid fictional dataset or SHA-256.")
+    if not 0 <= args.offset < len(catalog) or args.count is not None and args.count < 1:
+        parser.error("Choose a nonempty case slice.")
+    cases = catalog[args.offset:args.offset + args.count] if args.count else catalog[args.offset:]
     extractor = from_environment(os.environ)
     if not args.live or not extractor.enabled:
         print(json.dumps({"planned_messages": len(cases), "upstream_attempts": 0,
                           "status": "blocked by free-tier configuration" if args.live else "fixture validation only"}))
         return 2 if args.live else 0
     try:
-        print(json.dumps(run(cases, args.port, extractor.minute_limit), indent=2))
-    except (httpx.HTTPError, RuntimeError, KeyError, ValueError):
+        if len(cases) > extractor.day_limit:
+            parser.error("Specify a count within the configured daily call budget.")
+        if args.output and args.output.exists():
+            parser.error("Choose a new aggregate report path.")
+        report = run(cases, args.port, extractor.minute_limit)
+        report["offset"] = args.offset
+        report["dataset_sha256"] = args.sha256 or sha256(DATA.read_bytes()).hexdigest()
+        output = json.dumps(report, indent=2)
+        if args.output:
+            with args.output.open("x", encoding="utf-8") as stream:
+                stream.write(output + "\n")
+        print(output)
+    except (httpx.HTTPError, RuntimeError, KeyError, ValueError, OSError):
         print("Live smoke run stopped. Check the local server and approved free-tier configuration.")
         return 1
     return 0

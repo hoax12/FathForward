@@ -16,12 +16,22 @@ Open [the local frontend](http://127.0.0.1:18082). Choose Alex, Jordan, or Sam, 
 
 React renders adaptive questions and results. FastAPI protects sessions, validates facts, and runs the version-pinned YAML evaluator. PostgreSQL stores revisions and transactional session state, and Alembic manages the schema. Electricity and gas are separate facts. Model suggestions are optional and require confirmation in the development flow. Real-provider policy activation requires human review.
 
+```mermaid
+flowchart LR
+    React[React fictional demo] --> API[FastAPI structured session API]
+    API --> DB[PostgreSQL facts and revisions]
+    API --> Rules[Deterministic screening]
+    YAML[Version-pinned YAML] --> Rules
+    API -. optional development extraction .-> Gemini[Gemini typed proposals]
+    Gemini -. confirmation required .-> React
+```
+
 ## Measured results and limits
 
 - Static and adaptive structured intake each matched **60/60** frozen reference dispositions, including a **visible** 20-case holdout. They asked **668** and **670** questions respectively. An offline categorical-first experiment asked **668**. Independent evaluation is pending. [Evaluation](docs/EVALUATION.md)
-- The local k6 run at 4 virtual users completed **24/24** created sessions with **0/144 HTTP errors**. At 8 users, **25/205 requests** reached the shared public-mode rate limit. These are local measurements. [Performance report](docs/PERFORMANCE.md)
-- Gemini live testing awaits confirmed free-tier configuration. OpenAI stays mocked, and the public extraction examples stay mocked. API spend was **$0**. Human policy verification, hosted CI, deployment approval, and participant research are pending. [Progress](docs/PROGRESS.md)
+- Two six-user, 65-second isolated local k6 runs completed **84/84** sessions each at **7.25–7.32 successful requests/s** with **224–241 ms** successful P95 latency. Public-mode runs kept the standard limiter and returned **55 HTTP 429s in 733 requests** with zero unexpected responses. [Performance and conditions](docs/PERFORMANCE.md)
+- Gemini live testing awaits confirmed free-tier configuration. OpenAI and public extraction examples use mocked outputs. API spend was **$0**. Independent evaluation, human policy verification, participant research, manual screen-reader validation and hosted CI remain pending.
 
 ## Development and checks
 
-Use the [development setup](docs/PHASE1.md) and [deployment commands](docs/DEPLOYMENT.md) for backend, browser, and release tests. The legacy wizard is retained only for the local nonpublic configuration. [Security](docs/SECURITY.md) · [Decisions](docs/DECISIONS.md) · [Independent evaluation protocol](docs/INDEPENDENT_EVALUATION.md)
+Use the [development setup](docs/PHASE1.md) and [deployment commands](docs/DEPLOYMENT.md) for backend, browser and release tests. Public mode blocks free-text intake and keeps provider policies referral-only. The legacy wizard is local-only. Hosted release is blocked on OS findings and external checks. [Security and privacy](docs/SECURITY.md) · [Release-readiness report](docs/RELEASE_READINESS.md)

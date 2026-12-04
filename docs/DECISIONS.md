@@ -38,3 +38,11 @@
 - Compare policy edits with isolated fictional YAML and deliberately reuse known facts. Record manual edits and observed dispositions rather than estimated maintenance time.
 - Keep the public extraction examples read-only and labeled mocked. The backend serves a preset catalog with no model call or session update. Live Gemini remains an explicitly confirmed free-tier development path.
 - Measure load with keyless loopback containers and the existing rate limits. Keep deliberate throttling visible in results. Make no performance tuning change on the strength of these short local runs.
+
+## Phase 4 release validation
+
+Keep the original benchmark and short performance artifacts immutable. Publish repeated public-mode and isolated capacity measurements separately. The production peer limit stays in place for public-mode tests, and the capacity stack has a higher local limit, an internal network and a disposable database.
+
+Use a custodian-operated concealed benchmark harness with an external manifest and pinned policy snapshots. Publish aggregates through the reviewer after the implementation is frozen. Existing visible labels validate the harness mechanics only.
+
+Treat package and container OS advisory checks as distinct release gates. The optional hosted image workflow archives reports and fails on critical and fixable high findings in the scanned images. Hosted provisioning and real-policy activation require separate review and approval.
