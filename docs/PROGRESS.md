@@ -54,3 +54,16 @@ Awaiting Phase 2 review. No Phase 3 work has started.
 ### Phase 2 provisional review
 
 The 461 versus 459 difference came from LA-048 and LA-049. Both extra adaptive prompts were unanswered household-size prompts on a branch later resolved by categorical assistance. See [per-scenario review](PHASE2_REVIEW.md) for sensitive prompt counts, policy edit effort, and transaction review. The 60-case evaluation set is frozen and has a visible holdout.
+
+## Phase 3 local release review
+
+- **3A:** 34 backend tests passed against local PostgreSQL. The 11 Edge tests passed, including axe at mobile, tablet, and desktop widths, keyboard navigation, loading and errors, recovery and expiration, and actual public-container mode. Credential scanning flagged zero files. npm audit and pip-audit reported zero known findings on the scanned locks. The two React Router entries were removed with the dependency.
+- **3B:** Validated 18 fictional Gemini smoke messages offline. The live command was blocked by absent credentials and free-tier confirmation. Zero upstream calls and zero API expenditure. Both providers passed mocked schema and failure handling tests.
+- **3C:** Built and ran both digest-pinned release containers locally. Health, schema readiness, fictional screening and deletion passed directly and through the frontend proxy. Fresh Alembic migration and quota migration downgrade/reapply passed on a disposable PostgreSQL database. Researched current hosting terms and documented release and rollback. Hosted CI and deployment remain pending.
+- **3D:** Prepared consent protocol, moderator guide, fictional task sheets, feedback and results template. Participant sessions remain pending.
+
+See [security](SECURITY.md), [evaluation](EVALUATION.md), [deployment](DEPLOYMENT.md), and [research](USER_RESEARCH.md). Phase 2 was committed locally as `7ae399b`. Phase 3 is ready for review in the working tree. No Phase 4 implementation has started.
+
+### Phase 3 provisional review
+
+Reviewed the local diff, release permissions and public-mode privacy controls. Rechecked backend, PostgreSQL, browser, axe and local public release probes before preparing the Phase 3 commit. A base-image OS-layer review is an outstanding release gate. Gemini live validation, hosted CI and deployment, human policy verification, and participant research remain external pending work.

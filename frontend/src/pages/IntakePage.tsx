@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import type { IntakeProfile, IncomeBand, EmploymentStatus, BusinessType } from '../lib/types'
 import { submitIntake } from '../lib/api'
 
@@ -79,7 +78,6 @@ const DEMOS: { label: string; subtitle: string; form: FormState }[] = [
 ]
 
 export default function IntakePage() {
-  const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<FormState>(INITIAL)
   const [loading, setLoading] = useState(false)
@@ -119,7 +117,7 @@ export default function IntakePage() {
       }
       const { session_id, owner_token } = await submitIntake(profile)
       sessionStorage.setItem(`pathforward:${session_id}`, owner_token)
-      navigate(`/results/${session_id}`)
+      window.location.assign(`/results/${session_id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
       setLoading(false)

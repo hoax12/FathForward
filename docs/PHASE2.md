@@ -20,7 +20,7 @@ With `DATABASE_URL` set, the root browser route starts the PostgreSQL-backed con
 
 ## 2C extraction boundary
 
-Default mode is `none`. Only after explicit approval for paid calls, set `PATHFORWARD_ENABLE_PROVIDER_CALLS=1`, `PATHFORWARD_EXTRACTION_PROVIDER=openai` or `gemini`, and the corresponding server-side model and key variables. The model variables are `OPENAI_EXTRACTION_MODEL` and `GEMINI_EXTRACTION_MODEL`. The key variables are `OPENAI_API_KEY` and `GEMINI_API_KEY`. Missing or invalid configuration leaves structured intake available. Keep keys out of frontend configuration and version control.
+Default mode is `none`. Phase 3 replaces the original provider configuration with an explicitly confirmed Gemini free-tier path. See [Phase 3 evaluation and configuration](EVALUATION.md) and [the example environment](../.env.example). OpenAI adapter tests remain mocked. Keep keys out of frontend configuration and version control.
 
 The adapters use the published [OpenAI Structured Outputs API](https://developers.openai.com/api/docs/guides/structured-outputs) and [Gemini generateContent API](https://ai.google.dev/api/generate-content). They can propose only county, electricity provider, gas provider, primary-residence status, household size, and gross annual income. Confirmation uses the structured fact endpoint and optimistic revision checks. Extraction cannot write facts or make screening decisions. The API suppresses proposals for confirmed facts and checks session ownership and revision before calls and before returning suggestions.
 

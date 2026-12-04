@@ -1,6 +1,5 @@
 import json
 import unittest
-from unittest.mock import patch
 
 import httpx
 
@@ -71,8 +70,7 @@ class ExtractionTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(1)
             return httpx.Response(200, json=openai_output("{}"))
 
-        with patch("ai.proposals.ATTEMPT_TIMEOUT_SECONDS", 0.01):
-            result = await Extractor(adapter, httpx.MockTransport(slow)).extract("fictional", self.reserve)
+        result = await Extractor(adapter, httpx.MockTransport(slow), timeout=0.01).extract("fictional", self.reserve)
         self.assertEqual(result.status, "unavailable")
         self.assertEqual(self.reserved, 4)
 
@@ -108,12 +106,22 @@ class ExtractionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.reserved, len(samples))
 
     async def test_environment_requires_explicit_opt_in_and_keyless_never_reserves(self):
-        settings = {"PATHFORWARD_EXTRACTION_PROVIDER": "openai", "OPENAI_EXTRACTION_MODEL": "mock-model",
-                    "OPENAI_API_KEY": "test-key"}
+        settings = {"LLM_PROVIDER": "gemini", "GEMINI_MODEL": "gemini-3.1-flash-lite",
+                    "GEMINI_API_KEY": "test-key", "GEMINI_FREE_TIER_CONFIRMED": "1"}
         disabled = from_environment(settings)
         result = await disabled.extract("fictional", self.reserve)
         self.assertEqual(result.status, "disabled")
         self.assertEqual(self.reserved, 0)
         self.assertTrue(from_environment({**settings, "PATHFORWARD_ENABLE_PROVIDER_CALLS": "1"}).enabled)
         self.assertFalse(from_environment({**settings, "PATHFORWARD_ENABLE_PROVIDER_CALLS": "1",
-                                           "OPENAI_EXTRACTION_MODEL": "../../model"}).enabled)
+                                           "GEMINI_MODEL": "../../model"}).enabled)
+        self.assertFalse(from_environment({"LLM_PROVIDER": "openai", "OPENAI_API_KEY": "test-key",
+                                           "PATHFORWARD_ENABLE_PROVIDER_CALLS": "1"}).enabled)
+
+    async def test_quota_response_does_not_retry_or_switch(self):
+        gateway = Extractor(GeminiProvider("mock-gemini", "test-key"),
+                            httpx.MockTransport(lambda request: httpx.Response(429)))
+        result = await gateway.extract("fictional", self.reserve)
+        self.assertEqual(result.status, "quota")
+        self.assertEqual(result.attempts, 1)
+        self.assertEqual(self.reserved, 1)

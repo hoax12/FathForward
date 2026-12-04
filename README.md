@@ -54,3 +54,7 @@ The optional [local PostgreSQL setup](docs/PHASE1.md) adds a keyless structured 
 ## Phase 2 conversation
 
 With PostgreSQL configured, the browser starts the adaptive conversation. It offers three fictional households, separate utility providers, structured corrections, and preliminary results with explanations and sources. The original fixture wizard is deprecated at `/legacy` and remains the fallback for installations without PostgreSQL. See [verification and commands](docs/PHASE2.md).
+
+## Phase 3 release preparation
+
+The containerized public portfolio demo uses only the three fictional presets and keeps model calls and real policy approvals disabled. See [local release setup and hosting assessment](docs/DEPLOYMENT.md), [security and accessibility checks](docs/SECURITY.md), [evaluation evidence](docs/EVALUATION.md), and the [usability study materials](docs/USER_RESEARCH.md). Hosted deployment and live provider testing are pending.

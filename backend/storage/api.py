@@ -1,6 +1,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import logging
+from time import monotonic
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -13,7 +14,8 @@ from sqlalchemy.orm import sessionmaker
 
 from policy.engine import FactName, Facts
 from storage import service
-from ai.proposals import Extractor, MAX_CALLS_PER_SESSION
+from storage.demo import PERSONAS, PUBLIC_NUMERIC_CHOICES
+from ai.proposals import Extractor
 
 logger = logging.getLogger(__name__)
 Authorization = Annotated[str | None, Header()]
@@ -24,6 +26,7 @@ class SyntheticSession(BaseModel):
     model_config = ConfigDict(extra="forbid")
     synthetic: Literal[True]
     demo: bool = False
+    persona: Literal["alex", "jordan", "sam"] | None = None
 
 
 class Revision(BaseModel):
@@ -46,10 +49,14 @@ class ExtractionRequest(Revision):
 
 
 def build_router(database_url: str, approved_digests: frozenset[str],
-                 extractor: Extractor | None = None) -> APIRouter:
+                 extractor: Extractor | None = None, *, public_demo=False,
+                 budget_scope="application") -> APIRouter:
     extractor = extractor or Extractor()
+    if public_demo:
+        approved_digests = frozenset()
     engine = create_engine(database_url, pool_pre_ping=True, hide_parameters=True)
     open_transaction = sessionmaker(engine).begin
+    cleanup_until = monotonic() + 60
 
     def transaction(action):
         try:
@@ -69,10 +76,11 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
     async def retention_loop():
         while True:
-            try:
-                await asyncio.to_thread(cleanup)
-            except SQLAlchemyError:
-                logger.error("Phase 1 retention cleanup failed")
+            if monotonic() <= cleanup_until:
+                try:
+                    await asyncio.to_thread(cleanup)
+                except SQLAlchemyError:
+                    logger.error("Session retention cleanup failed")
             await asyncio.sleep(60)
 
     @asynccontextmanager
@@ -90,7 +98,14 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
     @router.post("", status_code=201)
     def create(request: SyntheticSession):
-        return transaction(lambda db: service.create_session(db, demo=request.demo))
+        nonlocal cleanup_until
+        if public_demo and request.persona is None:
+            raise HTTPException(status_code=422, detail="Choose a fictional household.")
+        created = transaction(lambda db: service.create_session(
+            db, demo=request.demo or public_demo, initial_facts=PERSONAS.get(request.persona),
+        ))
+        cleanup_until = max(cleanup_until, monotonic() + service.SESSION_TTL.total_seconds() + 60)
+        return created
 
     @router.get("/{session_id}")
     def snapshot(session_id: UUID, authorization: Authorization = None):
@@ -120,6 +135,9 @@ def build_router(database_url: str, approved_digests: frozenset[str],
             raise HTTPException(status_code=422, detail="Supply at least one fact.")
         if request.answered_question and changes.get(request.answered_question) is None:
             raise HTTPException(status_code=422, detail="The confirmed answer is missing.")
+        if public_demo and any(changes.get(name) is not None and changes[name] not in choices
+                               for name, choices in PUBLIC_NUMERIC_CHOICES.items()):
+            raise HTTPException(status_code=422, detail="Choose one of the fictional example values.")
 
         def apply(db, session):
             result = service.update_facts(db, session, changes)
@@ -156,6 +174,8 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
     @router.post("/{session_id}/extract")
     async def extract(session_id: UUID, request: ExtractionRequest, authorization: Authorization = None):
+        if public_demo:
+            raise HTTPException(status_code=404, detail="Route unavailable in public demo.")
         def current(db):
             session = service.owned_session(db, session_id, authorization)
             if session.revision != request.expected_revision:
@@ -168,10 +188,9 @@ def build_router(database_url: str, approved_digests: frozenset[str],
 
         def reserve_call(db):
             session = current(db)
-            if session.extraction_calls >= MAX_CALLS_PER_SESSION:
-                return False
-            session.extraction_calls += 1
-            return True
+            return service.reserve_model_call(
+                db, session, budget_scope, extractor.session_limit, extractor.minute_limit, extractor.day_limit,
+            )
 
         async def reserve():
             return await run_in_threadpool(transaction, reserve_call)
@@ -180,7 +199,8 @@ def build_router(database_url: str, approved_digests: frozenset[str],
         facts = await run_in_threadpool(transaction, lambda db: service.session_facts(db, current(db)))
         pending = {fact: value for fact, value in result.proposals.model_dump(exclude_none=True).items()
                    if facts.get(fact) is None}
-        return {"status": result.status, "proposals": pending}
+        return {"status": result.status, "proposals": pending, "attempts": result.attempts,
+                "elapsed_ms": result.elapsed_ms, "tokens": result.tokens, "schema_valid": result.schema_valid}
 
     @router.delete("/{session_id}", status_code=204)
     def remove(session_id: UUID, authorization: Authorization = None):

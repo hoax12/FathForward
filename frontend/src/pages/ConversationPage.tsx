@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import * as api from '../lib/conversation'
 import { display, fields, personas } from './conversationFields'
 
@@ -12,7 +11,7 @@ const labels = {
   referral: 'Contact the provider',
 }
 
-export default function ConversationPage({ extractionEnabled }: { extractionEnabled: boolean }) {
+export default function ConversationPage({ extractionEnabled, publicDemo }: { extractionEnabled: boolean; publicDemo: boolean }) {
   const [owner, setOwner] = useState(api.remembered)
   const [state, setState] = useState<api.Snapshot | null>(null)
   const [question, setQuestion] = useState<api.Question | null>(null)
@@ -86,7 +85,21 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
   }
 
   const activeFact = editing ?? question?.fact
-  const field = activeFact ? fields[activeFact] : undefined
+  const publicChoices: Record<string, [number, string][]> = {
+    household_size: [1, 2, 3, 4].map(value => [value, String(value)]),
+    annual_income: [25000, 32000, 48000, 70000].map(value => [value, `$${value.toLocaleString('en-US')}`]),
+  }
+  const fieldFor = (fact: string) => publicDemo && publicChoices[fact]
+    ? { ...fields[fact], choices: publicChoices[fact] } : fields[fact]
+  const field = activeFact ? fieldFor(activeFact) : undefined
+
+  useEffect(() => {
+    if (activeFact) document.getElementById('structured-answer')?.focus({ preventScroll: true })
+  }, [activeFact, editing])
+
+  useEffect(() => {
+    if (results && !editing) document.getElementById('screening-results')?.focus()
+  }, [results, editing])
 
   function answer(event: FormEvent) {
     event.preventDefault()
@@ -102,7 +115,7 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
   function edit(fact: string) {
     setEditing(fact)
     const value = state?.facts[fact]
-    const choices = fields[fact]?.choices
+    const choices = fieldFor(fact)?.choices
     const index = choices?.findIndex(([option]) => option === value) ?? -1
     setSelection(choices ? (index < 0 ? '' : String(index)) : String(value ?? ''))
   }
@@ -127,9 +140,7 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {personas.map(persona => (
                 <button key={persona.name} disabled={busy} className={secondary + ' text-left'} onClick={() => void act(async () => {
-                  const created = await api.start()
-                  try { await api.confirm(created, 0, persona.facts) }
-                  finally { setOwner(created) }
+                  setOwner(await api.start(persona.id))
                   setNotice('')
                 })}>
                   <span className="block">{persona.name}</span>
@@ -137,10 +148,10 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
                 </button>
               ))}
             </div>
-            <button disabled={busy} className={primary + ' mt-5'} onClick={() => void act(async () => {
+            {!publicDemo && <button disabled={busy} className={primary + ' mt-5'} onClick={() => void act(async () => {
               setOwner(await api.start())
               setNotice('')
-            })}>Start blank session</button>
+            })}>Start blank session</button>}
           </section>
         ) : state && (
           <div className="grid items-start gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -216,7 +227,7 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
               )}
               {results && !editing && (
                 <div className="space-y-3">
-                  <h2 className="text-xl font-semibold">Preliminary screening results</h2>
+                  <h2 id="screening-results" tabIndex={-1} className="text-xl font-semibold">Preliminary screening results</h2>
                   {results.map(result => (
                     <article key={result.program} className="rounded-xl border bg-white p-4">
                       <h3 className="font-semibold">{result.title}</h3>
@@ -248,7 +259,7 @@ export default function ConversationPage({ extractionEnabled }: { extractionEnab
             </aside>
           </div>
         )}
-        <Link to="/legacy" className="mt-6 inline-block text-sm text-indigo-800 underline">Legacy fixture wizard</Link>
+        {!publicDemo && <a href="/legacy" className="mt-6 inline-block text-sm text-indigo-800 underline">Legacy fixture wizard</a>}
       </div>
     </main>
   )

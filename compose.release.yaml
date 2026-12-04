@@ -1,0 +1,37 @@
+services:
+  migrate:
+    build:
+      context: .
+      target: backend
+    image: pathforward-api:local
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://pathforward:${PATHFORWARD_DB_PASSWORD:?Set a local PostgreSQL password}@db:5432/pathforward
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: pathforward-api:local
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgresql+psycopg://pathforward:${PATHFORWARD_DB_PASSWORD:?Set a local PostgreSQL password}@db:5432/pathforward
+      PATHFORWARD_PUBLIC_DEMO: "1"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:18081:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  frontend:
+    build:
+      context: .
+      target: frontend
+    ports:
+      - "127.0.0.1:18082:8080"
+    depends_on:
+      api:
+        condition: service_healthy

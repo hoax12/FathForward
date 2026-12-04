@@ -1,0 +1,7 @@
+-r requirements.txt
+SQLAlchemy==2.0.58
+alembic==1.20.1
+psycopg[binary]==3.3.9
+PyYAML==6.0.3
+tzdata==2026.6
+httpx==0.29.0

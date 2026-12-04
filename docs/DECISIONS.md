@@ -22,3 +22,11 @@
 - Keep the conversation keyless and synthetic by default. Give fictional program definitions a reserved ID namespace, omit official sources for those examples, and label outcomes as fictional. Continue to require an explicitly approved exact digest for provider drafts.
 - Prefer the conversation when PostgreSQL is configured. Keep the legacy wizard and result routes for installations without PostgreSQL and sessions already using the Phase 0 flow. Use owner-protected session state for recovery. Record structured answers and their question events in the same transaction.
 - Keep provider adapters behind a server opt-in and injectable transport. Separate extraction from confirmation and all screening operations. Reserve each provider attempt under the session row lock, release the lock before the call, and check the revision again before serving proposals. Store a count and confirmed structured facts rather than provider text.
+
+## Phase 3 decisions
+
+- Keep the public mode fictional and keyless by construction. Enforce preset creation and closed numeric choices in the API, clear real-policy approvals, and disable the extractor and legacy paths. The browser reflects those restrictions rather than relying on a warning alone.
+- Add one same-origin ASGI boundary for request size, body deadline, rate limits and sanitized errors. Use PostgreSQL minute/day quota rows across sessions for provider spending control. Keep all session-specific writes inside the existing optimistic locking and ownership model.
+- Use Gemini as the only eligible live extraction provider in this phase. Require explicit free-tier confirmation and the documented model before making calls. Preserve OpenAI Structured Outputs in the provider interface and mock tests. Retain keyless intake as the default.
+- Eliminate the React Router dependency by using native navigation for the three existing routes. Use axe and Playwright for repeatable regression checks. Reserve any conformance claim for manual assistive-technology testing and participant feedback.
+- Package one backend image that can serve the built frontend, and a separate Nginx frontend target for local verification. Keep PostgreSQL external to the app image. Pin build bases and dependencies, gate readiness on Alembic, and prefer a single-origin Render and Neon portfolio setup if deployment is approved.

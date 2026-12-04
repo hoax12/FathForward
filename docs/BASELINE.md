@@ -167,3 +167,17 @@ Ran `python -B -m policy.question_benchmark` from `backend` over the 40 developm
 With the existing local PostgreSQL volume, `python -B -m alembic upgrade head` applied `0002_extraction_quota` and `python -B -m alembic check` reported no model drift. With `TEST_DATABASE_URL` set, `python -B -m unittest discover -s tests -v` passed 30 tests. `python -B -m policy.benchmark --split held-out` still matched 20/20 dispositions. `pip check` reported no broken requirements.
 
 The Vite production build and all six `npm run test:smoke` tests passed using headless Edge. The browser suite covered two legacy flows and four conversation checks, including a mocked extraction response that did not change a fact until confirmation. Earlier failures included a SQLAlchemy skip lookup error and test locators that assumed a different adaptive order or matched multiple elements. The final run passed after correction. No live provider endpoints were called. The full command sequence and known limitations are in [Phase 2 local verification](PHASE2.md).
+
+## Phase 3 observed checks
+
+| Check | Observation |
+| --- | --- |
+| `python -B -m unittest discover -s tests` with local `TEST_DATABASE_URL` | 34 passed. The intentionally injected rollback failure generated only the expected sanitized log entry. |
+| `python -B -m policy.benchmark --split held-out` | 20/20 frozen visible-holdout dispositions remained unchanged. |
+| `npm run build` and `npm run test:smoke` | Build passed. 11 Edge tests passed with the real local release URL, including axe, keyboard and public-mode probes. |
+| `alembic upgrade head`, `alembic downgrade 0002_extraction_quota`, `alembic upgrade head`, `alembic check` | Fresh temporary database passed upgrade, rollback, reapplication and schema comparison. An initial test-harness URL replacement changed the username and failed authentication before any migration. The corrected run selected the disposable database without changing the login. |
+| Compose release build, `scripts/check_release.py` on ports 18081 and 18082 | Both pinned Docker targets built and passed fictional screening, readiness, owner access, restricted input and deletion checks with local containerized PostgreSQL. |
+| `npm audit --json`, `pip-audit --no-deps --disable-pip -r backend/requirements-constraints.txt`, `pip check`, `scripts/scan_credentials.py` | No known dependency advisories in the scanned lock sets, no broken installed dependencies, and zero credential-pattern file matches. |
+| `python -B -m ai.live_smoke` and `python -B -m ai.live_smoke --live` | 18 fixture messages validated. Live run blocked by free-tier configuration. Zero upstream requests and $0 API expenditure. |
+
+[Phase 2 review](PHASE2_REVIEW.md) reports per-scenario burden and the retrospective sensitivity check. [Deployment](DEPLOYMENT.md) records the verified documentation and local commands. [Evaluation](EVALUATION.md) specifies metrics for a future authorized Gemini run. The user study has no observations to report.

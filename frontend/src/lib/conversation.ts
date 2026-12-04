@@ -39,7 +39,7 @@ const root = '/api/v1/sessions'
 const path = (owner: Owner) => `${root}/${encodeURIComponent(owner.session_id)}`
 
 export const capabilities = () => request<{
-  conversation_enabled?: boolean; extraction_enabled?: boolean
+  conversation_enabled?: boolean; extraction_enabled?: boolean; public_demo?: boolean
 }>('/health')
 export function remembered(): Owner | null {
   try {
@@ -48,8 +48,8 @@ export function remembered(): Owner | null {
   } catch { return null }
 }
 export function forget() { sessionStorage.removeItem(sessionKey) }
-export async function start() {
-  const owner = await request<Owner>(root, 'POST', { synthetic: true, demo: true })
+export async function start(persona?: string) {
+  const owner = await request<Owner>(root, 'POST', { synthetic: true, demo: true, persona })
   sessionStorage.setItem(sessionKey, JSON.stringify({ session_id: owner.session_id, owner_token: owner.owner_token }))
   return owner
 }

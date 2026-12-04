@@ -140,7 +140,8 @@ class PostgreSQLTests(unittest.TestCase):
 
         app = FastAPI()
         extractor = Extractor(OpenAIProvider("mock-model", "test-key"), httpx.MockTransport(mock))
-        app.include_router(build_router(os.environ["TEST_DATABASE_URL"], frozenset(), extractor))
+        app.include_router(build_router(os.environ["TEST_DATABASE_URL"], frozenset(), extractor,
+                                        budget_scope=str(uuid4())))
         with TestClient(app) as client:
             self.assertEqual(client.post(path + "/extract", json=text).status_code, 404)
             self.assertEqual(client.post(path + "/extract", headers=owner, json={
@@ -163,6 +164,30 @@ class PostgreSQLTests(unittest.TestCase):
         self.assertEqual(self.count(FactRevision, session_id), 1)
         self.assertEqual(self.count(Mutation, session_id), 1)
         self.assertEqual(self.client.get(path, headers=owner).json()["facts"], {"electricity_provider": "ladwp"})
+
+    def test_global_budget_is_shared_by_concurrent_sessions(self):
+        one, owner_one, _ = self.create()
+        two, owner_two, _ = self.create()
+        attempts = []
+
+        def mock(request):
+            attempts.append(request.url.host)
+            return httpx.Response(429)
+
+        app = FastAPI()
+        extractor = Extractor(OpenAIProvider("mock-model", "test-key"), httpx.MockTransport(mock),
+                              minute_limit=1)
+        app.include_router(build_router(os.environ["TEST_DATABASE_URL"], frozenset(), extractor,
+                                        budget_scope=str(uuid4())))
+        now = service.utc_now()
+        with patch.object(service, "utc_now", return_value=now), TestClient(app) as client:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(client.post, path + "/extract", headers=owner,
+                                       json={"expected_revision": 0, "text": "Fictional."})
+                           for path, owner in ((one, owner_one), (two, owner_two))]
+            statuses = [future.result().json()["status"] for future in futures]
+        self.assertCountEqual(statuses, ["quota", "limited"])
+        self.assertEqual(len(attempts), 1)
 
     def test_concurrent_updates_and_atomic_rollback(self):
         path, owner, session_id = self.create()

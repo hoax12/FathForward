@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { RoutingResult } from '../lib/types'
 import { deleteResults, fetchResults } from '../lib/api'
 import ProgramCard from '../components/Results/ProgramCard'
@@ -38,9 +37,9 @@ function ErrorScreen({ message }: { message: string }) {
         </div>
         <p className="text-gray-800 font-semibold mb-1">Something went wrong</p>
         <p className="text-sm text-red-600 mb-6">{message}</p>
-        <Link to="/" className="text-indigo-600 hover:underline text-sm font-medium">
+        <a href="/" className="text-indigo-600 hover:underline text-sm font-medium">
           ← Start a new search
-        </Link>
+        </a>
       </div>
     </div>
   )
@@ -48,11 +47,9 @@ function ErrorScreen({ message }: { message: string }) {
 
 const CARDS_DEFAULT = 5
 
-export default function ResultsPage() {
-  const navigate = useNavigate()
+export default function ResultsPage({ sessionId }: { sessionId: string }) {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-  const { sessionId } = useParams<{ sessionId: string }>()
   const [result, setResult] = useState<RoutingResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
@@ -82,7 +79,7 @@ export default function ResultsPage() {
     setDeleteError(null)
     try {
       await deleteResults(sessionId)
-      navigate('/', { replace: true })
+      window.location.replace('/')
     } catch {
       setDeleteError('Could not delete this result. Try again.')
       setDeleting(false)
@@ -96,9 +93,9 @@ export default function ResultsPage() {
         {/* Header */}
         <div className="flex items-start justify-between mb-5">
           <div>
-            <Link to="/" className="text-sm text-indigo-600 hover:underline block mb-2 font-medium">
+            <a href="/" className="text-sm text-indigo-600 hover:underline block mb-2 font-medium">
               ← New search
-            </Link>
+            </a>
             <h1 className="text-2xl font-bold text-gray-900">Demo screening results</h1>
           </div>
           <IntentBadge intent={classified_intent} />

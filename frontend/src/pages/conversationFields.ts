@@ -1,4 +1,4 @@
-import type { Facts, FactValue } from '../lib/conversation'
+import type { FactValue } from '../lib/conversation'
 
 type Option = [Exclude<FactValue, null>, string]
 interface Field { label: string; choices?: Option[]; min?: number; max?: number }
@@ -17,10 +17,10 @@ export const fields: Record<string, Field> = {
   annual_income: { label: 'Gross annual household income', min: 0, max: 100000000 },
 }
 
-export const personas: { name: string; summary: string; facts: Facts }[] = [
-  { name: 'Alex', summary: 'Electricity and gas in LA County', facts: { county: 'Los Angeles', electricity_provider: 'sce', gas_provider: 'socalgas' } },
-  { name: 'Jordan', summary: 'LADWP electricity and a gas account', facts: { county: 'Los Angeles', electricity_provider: 'ladwp', gas_provider: 'socalgas', gas_account: 'submetered' } },
-  { name: 'Sam', summary: 'A household outside the demo area', facts: { county: 'outside', electricity_provider: 'other', gas_provider: 'other' } },
+export const personas: { id: string; name: string; summary: string }[] = [
+  { id: 'alex', name: 'Alex', summary: 'Electricity and gas in LA County' },
+  { id: 'jordan', name: 'Jordan', summary: 'LADWP electricity and a gas account' },
+  { id: 'sam', name: 'Sam', summary: 'A household outside the demo area' },
 ]
 
 export function display(fact: string, value: FactValue) {

@@ -13,11 +13,14 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from ai.ranker import rank_matches
 from graph.traversal import traverse_programs
 from schemas import ActionStep, ClassifiedIntent, IntakeProfile, IntakeResponse, Program, RoutingResult
+from security import Guard, allowed_origins, limit
 
 PROGRAM_DIR = Path(__file__).resolve().parent / "data" / "programs"
 SESSION_TTL_SECONDS = 900
@@ -67,25 +70,28 @@ async def lifespan(app: FastAPI):
             sessions.clear()
 
 
-app = FastAPI(title="PathForward Demo API", version="0.2.0", lifespan=lifespan)
+public_demo = os.getenv("PATHFORWARD_PUBLIC_DEMO") == "1"
+app = FastAPI(
+    title="PathForward Demo API", version="0.3.0", lifespan=lifespan,
+    openapi_url=None if public_demo else "/openapi.json",
+)
+app.add_middleware(Guard, public_demo=public_demo,
+                   peer_limit=limit("HTTP_REQUESTS_PER_PEER_MINUTE", 180, 600),
+                   global_limit=limit("HTTP_REQUESTS_GLOBAL_MINUTE", 1200, 6000))
+if origins := allowed_origins(os.getenv("CORS_ALLOWED_ORIGINS", "")):
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "PATCH", "DELETE"],
+                       allow_headers=["Authorization", "Content-Type", "Idempotency-Key"], allow_credentials=False)
 
 extraction_enabled = False
 if database_url := os.environ.get("DATABASE_URL"):
     from ai.proposals import from_environment
     from storage.api import build_router
 
-    approved_digests = frozenset(os.environ.get("PATHFORWARD_APPROVED_POLICY_DIGESTS", "").split())
-    extractor = from_environment(os.environ)
+    approved_digests = (frozenset() if public_demo else
+                        frozenset(os.environ.get("PATHFORWARD_APPROVED_POLICY_DIGESTS", "").split()))
+    extractor = from_environment({} if public_demo else os.environ)
     extraction_enabled = extractor.enabled
-    app.include_router(build_router(database_url, approved_digests, extractor))
-
-
-@app.middleware("http")
-async def prevent_api_caching(request: Request, call_next):
-    response = await call_next(request)
-    if request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store"
-    return response
+    app.include_router(build_router(database_url, approved_digests, extractor, public_demo=public_demo))
 
 
 @app.exception_handler(RequestValidationError)
@@ -122,7 +128,28 @@ def build_routing_result(session_id: str, profile: IntakeProfile, programs: list
 def health(request: Request) -> dict:
     return {"status": "ok", "graph_loaded": bool(request.app.state.programs),
             "program_count": len(request.app.state.programs),
-            "conversation_enabled": bool(database_url), "extraction_enabled": extraction_enabled}
+            "conversation_enabled": bool(database_url), "extraction_enabled": extraction_enabled,
+            "public_demo": public_demo}
+
+
+@app.get("/ready")
+def ready():
+    if not database_url and not public_demo:
+        return {"status": "ready"}
+    if database_url:
+        import psycopg
+        from sqlalchemy.engine import make_url
+
+        try:
+            url = make_url(database_url).set(drivername="postgresql")
+            with psycopg.connect(url.render_as_string(hide_password=False), connect_timeout=3,
+                                 options="-c statement_timeout=2000") as connection:
+                row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
+                if row == ("0003_model_budget",):
+                    return {"status": "ready"}
+        except (psycopg.Error, ValueError):
+            pass
+    return JSONResponse({"detail": "Storage is unavailable or migrations are pending."}, status_code=503)
 
 
 @app.post("/api/intake", response_model=IntakeResponse)
@@ -165,3 +192,15 @@ def delete_results(session_id: str, authorization: str | None = Header(default=N
         owned_result(session_id, authorization)
         del sessions[session_id]
     return Response(status_code=204)
+
+
+if static_dir := os.getenv("PATHFORWARD_STATIC_DIR"):
+    ui = Path(static_dir)
+    app.mount("/assets", StaticFiles(directory=ui / "assets"), name="assets")
+
+    @app.get("/{browser_path:path}", include_in_schema=False)
+    def index(browser_path: str):
+        if (browser_path == "api" or browser_path.startswith("api/")
+                or public_demo and browser_path in {"docs", "redoc", "openapi.json"}):
+            raise HTTPException(status_code=404, detail="Route unavailable.")
+        return FileResponse(ui / "index.html")

@@ -20,6 +20,13 @@ class HouseholdSession(Base):
     extraction_calls: Mapped[int] = mapped_column(server_default=text("0"))
 
 
+class ModelBudget(Base):
+    __tablename__ = "model_budgets"
+    bucket: Mapped[str] = mapped_column(String(100), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    calls: Mapped[int]
+
+
 class PolicyVersion(Base):
     __tablename__ = "policy_versions"
     __table_args__ = (UniqueConstraint("program", "version"),)

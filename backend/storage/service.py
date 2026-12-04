@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from policy.engine import Facts, Policy, load_policy, screen
 from policy.questions import select_question
 from storage.models import (
-    Fact, FactRevision, HouseholdSession, Mutation, PolicyVersion, QuestionEvent,
+    Fact, FactRevision, HouseholdSession, ModelBudget, Mutation, PolicyVersion, QuestionEvent,
     ScreeningDecision, SessionPolicy,
 )
 
@@ -40,7 +40,7 @@ def digest(value) -> str:
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def create_session(db: Session, demo: bool = False) -> dict:
+def create_session(db: Session, demo: bool = False, initial_facts: dict | None = None) -> dict:
     token = token_urlsafe(32)
     session = HouseholdSession(token_hash=digest(token), expires_at=utc_now() + SESSION_TTL)
     db.add(session)
@@ -61,6 +61,8 @@ def create_session(db: Session, demo: bool = False) -> dict:
         if version.digest != fingerprint:
             raise Conflict("Policy changed without a new version.")
         db.add(SessionPolicy(session_id=session.id, policy_id=version.id))
+    if initial_facts:
+        update_facts(db, session, initial_facts)
     return {"session_id": str(session.id), "owner_token": token, "revision": session.revision,
             "expires_at": session.expires_at.isoformat()}
 
@@ -182,4 +184,29 @@ def log_question(db: Session, session: HouseholdSession, fact: str, event: str) 
 
 
 def purge_expired(db: Session) -> int:
-    return db.execute(delete(HouseholdSession).where(HouseholdSession.expires_at <= utc_now())).rowcount
+    now = utc_now()
+    db.execute(delete(ModelBudget).where(ModelBudget.expires_at <= now))
+    return db.execute(delete(HouseholdSession).where(HouseholdSession.expires_at <= now)).rowcount
+
+
+def reserve_model_call(db: Session, session: HouseholdSession, scope: str,
+                       session_limit: int, minute_limit: int, day_limit: int) -> bool:
+    if session.extraction_calls >= session_limit:
+        return False
+    now = utc_now()
+    minute = now.replace(second=0, microsecond=0)
+    day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    with db.begin_nested() as attempt:
+        for start, interval, capacity in ((day, timedelta(days=1), day_limit),
+                                          (minute, timedelta(minutes=1), minute_limit)):
+            bucket = f"{scope}:{interval}:{start.isoformat()}"
+            statement = insert(ModelBudget).values(bucket=bucket, calls=1, expires_at=start + interval)
+            reserved = db.scalar(statement.on_conflict_do_update(
+                index_elements=["bucket"], set_={"calls": ModelBudget.calls + 1},
+                where=ModelBudget.calls < capacity,
+            ).returning(ModelBudget.calls))
+            if reserved is None:
+                attempt.rollback()
+                return False
+        session.extraction_calls += 1
+    return True

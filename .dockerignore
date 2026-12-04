@@ -1,0 +1,16 @@
+.git
+**/.env*
+**/.venv
+**/.baseline-venv
+**/__pycache__
+**/.hypothesis
+**/node_modules
+**/.vite
+**/dist
+**/playwright-report
+**/test-results
+backend/notebooks/
+backend/tests/
+backend/data/embeddings.npy
+backend/data/embedding_index.json
+backend/data/graph_snapshot.json
