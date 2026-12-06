@@ -1,6 +1,29 @@
 # PathForward
 
-Utility assistance rules vary by provider and household circumstances. PathForward helps a reviewer explore preliminary screening and referral options through a fictional Los Angeles County demo. Utility providers determine real eligibility.
+**Policy-aware utility assistance screening | Deterministic decision engine · Adaptive intake · Transactional PostgreSQL**
+
+PathForward is a full-stack decision-support system that helps reviewers navigate utility assistance rules through a fictional Los Angeles County demo. It separates fact collection from eligibility logic: typed, confirmed facts drive a version-pinned policy engine, while optional LLM extraction can propose facts but cannot decide eligibility.
+
+**Stack:** Python · FastAPI · PostgreSQL · SQLAlchemy · Alembic · YAML · React · TypeScript · Docker · pytest · Playwright · k6
+
+## Engineering at a glance
+
+| Area | Implementation |
+|---|---|
+| Policy evaluation | Deterministic YAML rules, explicit missing-data handling and version-pinned explanations |
+| Adaptive intake | Policy-dependent questioning with confirmation, corrections, skipping and stopping rules |
+| Persistence | Transactional session state, fact revisions, ownership controls and schema migrations |
+| AI integration | Typed Gemini/OpenAI proposal adapters with mocked error-path coverage; public mode is keyless |
+| Evaluation | Frozen synthetic screening cases, comparative questioning experiments, regression tests and repeat local load tests |
+
+| Recorded result | Measurement context |
+|---|---|
+| **60/60** reference dispositions matched | Synthetic set, including a visible 20-case holdout; both fixed-order and adaptive strategies |
+| **10/10** correct abstentions | Non-definitive labels on the same frozen set |
+| **174–244 ms** successful-request p95 | Two isolated local six-user k6 runs; 84/84 sessions completed in each |
+| **41 backend + 11 browser tests** | Recorded local release-candidate regression results |
+
+These are local, project-reported measurements, not a claim of real-world eligibility accuracy or production capacity. Public-mode load tests showed a latency regression; adaptive questioning did not reduce question burden in the measured comparison. Real providers determine actual eligibility.
 
 ## Watch the demo
 
@@ -24,9 +47,9 @@ docker compose --env-file .env.phase1.local -f compose.yaml -f compose.release.y
 
 Open [the local frontend](http://127.0.0.1:18082). Choose Alex, Jordan, or Sam, confirm or skip fictional answers, and review the screening. Open **Mocked AI extraction examples** to view fixed fictional messages and their labeled mock outputs. Public mode uses structured fictional choices and has no live model calls. [Reviewer walkthrough](docs/REVIEWER_DEMO.md)
 
-## Architecture
+## System architecture
 
-React renders adaptive questions and results. FastAPI protects sessions, validates facts, and runs the version-pinned YAML evaluator. PostgreSQL stores revisions and transactional session state, and Alembic manages the schema. Electricity and gas are separate facts. Model suggestions are optional and require confirmation in the development flow. Real-provider policy activation requires human review.
+The application separates policy decisions, persistence and optional inference. React renders adaptive questions and results. FastAPI protects sessions, validates facts, and runs the version-pinned YAML evaluator. PostgreSQL stores revisions and transactional session state, and Alembic manages the schema. Electricity and gas are separate facts. Model suggestions are optional and require confirmation in the development flow. Real-provider policy activation requires human review.
 
 ```mermaid
 flowchart LR
@@ -47,3 +70,17 @@ flowchart LR
 ## Development and checks
 
 The release candidate passed **41 backend and PostgreSQL tests** and **11 Edge Playwright tests**, including keyboard and automated axe checks. Open **Policy details** on a result card to see the pinned version. Use the [development setup](docs/PHASE1.md) and [deployment commands](docs/DEPLOYMENT.md) for backend, browser and release tests. Public mode blocks free-text intake and keeps provider policies referral-only. The legacy wizard is local-only. The previously scanned release runtime images had zero high or critical Trivy OS-package findings. The full-chain gate and hosted checks remain open. [Security and privacy](docs/SECURITY.md) · [Release-readiness report](docs/RELEASE_READINESS.md)
+
+## Explore the implementation
+
+| Component | Location |
+|---|---|
+| Policy engine and question selection | [backend/policy/](backend/policy/) |
+| Typed extraction adapters | [backend/ai/](backend/ai/) |
+| Transactional persistence | [backend/storage/](backend/storage/) |
+| Database migrations | [backend/migrations/](backend/migrations/) |
+| Backend regression suite | [backend/tests/](backend/tests/) |
+| Frozen cases and benchmark artifacts | [benchmark/](benchmark/) |
+| Engineering decisions | [docs/DECISIONS.md](docs/DECISIONS.md) |
+
+**Project status:** local technical review candidate. Hosted deployment, concealed evaluation, live extraction quality and human policy review remain pending. See [external validation](docs/EXTERNAL_VALIDATION.md) for the open evidence gates.
